@@ -18,7 +18,7 @@ for(const variant of ['readable','self-extract']){
   await page.locator('.workspace-switch [data-page="review"]').click();
   for(const value of ['0','4']){await page.locator('#seekTime').fill(value);await page.locator('#seekTimeButton').click();await expect.poll(()=>page.locator('video').evaluate(v=>v.currentTime)).toBeCloseTo(Number(value),5);await expect(page.locator('#seekTimeError')).toBeHidden();}
   expect((await exported(page)).cycles).toEqual(before.cycles);
-  await page.reload();await page.locator('#versionBadge').waitFor();await expect(page.locator('#seekTimeButton')).toBeDisabled();
+  await page.reload();await page.locator('header #languageButton').waitFor();await expect(page.locator('#seekTimeButton')).toBeDisabled();
  });
 }
 test('exact seek and destination-language tooltip are localized on a narrow screen',async({page})=>{

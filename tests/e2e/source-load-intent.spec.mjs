@@ -29,7 +29,7 @@ test('a newer JSON choice cancels an outstanding video replacement confirmation'
 test('a reconnect attempt supersedes an older pending analysis read even if reconnect is canceled',async({page})=>{
  await delayJson(page);await openApp(page);await selectFixtureVideo(page);await measureFirstCycle(page);await page.locator('.workspace-switch [data-page="results"]').click();
  const downloading=page.waitForEvent('download');await page.locator('#saveAnalysisButton').click();const saved=await readFile(await (await downloading).path());
- await page.reload();await page.locator('#versionBadge').waitFor();await page.locator('#analysisInput').setInputFiles({name:'current.tsd.json',mimeType:'application/json',buffer:saved});
+ await page.reload();await page.locator('header #languageButton').waitFor();await page.locator('#analysisInput').setInputFiles({name:'current.tsd.json',mimeType:'application/json',buffer:saved});
  await slowImport(page);await page.locator('#reconnectVideoInput').setInputFiles(resolve('tests/fixtures/media/landscape.mp4'));
  await expect(page.locator('#appConfirmDialog')).toBeVisible();await page.evaluate(()=>window.__releaseSlowRead());
  await expect(page.locator('#appConfirmTitle')).toContainText('元動画');await page.locator('#appConfirmCancel').click();

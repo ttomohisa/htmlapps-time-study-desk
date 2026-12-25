@@ -7,7 +7,7 @@ export async function openApp(page, variant = 'readable') {
   // Supplemental rendering only. CI never enables this: it navigates to the generated file.
   if (process.env.TSD_IN_MEMORY === '1') await page.setContent(await readFile(resolve('dist', filename), 'utf8'));
   else await page.goto(url);
-  await page.locator('#versionBadge').waitFor();
+  await page.locator('header #languageButton').waitFor();
 }
 export async function selectFixtureVideo(page, name = 'landscape.mp4') {
   await page.locator('#videoInput').setInputFiles(resolve('tests/fixtures/media', name));
@@ -22,4 +22,4 @@ export async function measureFirstCycle(page) {
   await seekVideo(page,3.4); await page.locator('#finishCycleButton').click();
 }
 
-export async function openHttpApp(page) { await page.goto('http://127.0.0.1:4173/index.html'); await page.locator('#versionBadge').waitFor(); }
+export async function openHttpApp(page) { await page.goto('http://127.0.0.1:4173/index.html'); await page.locator('header #languageButton').waitFor(); }

@@ -22,7 +22,7 @@ for(const variant of ['readable','self-extract']) {
   expect(saved.cycles).toHaveLength(1);
   expect(saved.cycles[0].boundaries.map(b=>b.timeUs)).toEqual([0,6000000,18000000,28000000,34000000]);
   expect(JSON.stringify(saved)).not.toMatch(/blob:|"video"|"undo"/);
-  await page.reload();await page.locator('#versionBadge').waitFor();
+  await page.reload();await page.locator('header #languageButton').waitFor();
   await page.locator('#analysisInput').setInputFiles({name:'reopened.tsd.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
   await expect(page.locator('#resultOverallMean')).toContainText('34.0');
   const csvPromise=page.waitForEvent('download');
