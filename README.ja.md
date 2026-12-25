@@ -12,11 +12,11 @@
 
 ### [GitHub PagesでTime Study Deskを開く](https://ttomohisa.github.io/htmlapps-time-study-desk/)
 
-GitHub Pagesが**このリポジトリで有効になっている場合**、最初のHTMLが配信されます。読み込んだ動画や計測記録はブラウザ内で処理されます。デモが開けない場合は、下の「すぐに使う」から単一HTMLを入手してください。
+読み込んだ動画や計測記録はブラウザ内で処理されます。オフラインで使う場合は、[最新リリース](https://github.com/ttomohisa/htmlapps-time-study-desk/releases/latest)からHTMLを保存してください。
 
-[![Time Study Desk v1.0.0の画面：動画と記録の編集](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-time-study-desk/)
+[![Time Study Desk v1.0.2の画面：動画と記録の編集](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-time-study-desk/)
 
-*実際のv1.0.0をChromiumで動かして撮影した画面です。映像は短い合成テスト素材で、実作業を計測したものではありません。[スマートフォン画面](assets/screenshot-mobile.png)。*
+*合成した短い動画を使い、Chromiumで撮影しました。[スマートフォン幅の画面（PCで撮影）](assets/screenshot-mobile.png)。*
 
 ## 主な機能
 
@@ -31,14 +31,13 @@ GitHub Pagesが**このリポジトリで有効になっている場合**、最�
 
 ### Webで使う
 
-GitHub Pagesが有効な場合は、[デモを開く](https://ttomohisa.github.io/htmlapps-time-study-desk/)だけで使えます。登録・インストールは不要です。ページの最初の取得には通信が必要ですが、動画の分析にサーバー処理は使用しません。
+[アプリを開いて](https://ttomohisa.github.io/htmlapps-time-study-desk/)端末内の動画を選択します。登録・インストールは不要です。
 
 ### ダウンロードして使う
 
-1. [単一HTMLのビルド](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/workflows/build-standalone.yml)から成功した実行を開きます。
-2. **standalone-html-…** という成果物（Artifact）のZIPをダウンロードします。GitHub上のArtifact取得にサインインが必要な場合があります。
-3. ZIPを展開し、`dist/index.html` を対応ブラウザで開きます。同梱の `time-study-desk.html` は通常版と同じ内容です。
-4. 小さい `dist/index.self-extract.html` も利用できますが、ブラウザの `DecompressionStream` 対応が必要です。
+1. [最新リリース](https://github.com/ttomohisa/htmlapps-time-study-desk/releases/latest)の「Assets」を開きます。
+2. 通常版のHTMLを保存します。ブラウザが `DecompressionStream` に対応していれば、小さい自己展開版（`.self-extract.html`）も使えます。
+3. 保存したHTMLをブラウザで開きます。作業を再開できるように、分析データと元の動画は両方残してください。
 
 いずれもローカルサーバーや、実行時の追加ライブラリ取得は不要です。HTMLを保存しておけば、次回からネット接続なしで開けます。
 
@@ -83,6 +82,8 @@ Node.jsやPlaywrightは**アプリの実行時には不要**です。開発・�
 | `Esc` | ダイアログを閉じる |
 
 ### 保存・再読込・CSV
+
+1回の作業で同じ工程を繰り返すと、時間表にはその工程の合計を1つだけ表示します。個々の区間は明細CSVで確認できます。26回以上の時間表は「表示する回」で切り替えます。集計やダウンロードには表示範囲外の記録も含まれます。
 
 - **分析JSON（`.tsd.json`）** は手順・回・境界時刻・状態・メモを保存します。**元の動画は含まれません。** 再読込後は動画を選び直します。ファイルのメタデータを照合し、利用前に確認を求めますが、メタデータが一致しても同じ動画とは限りません。
 - **自動保存** は対応ブラウザのIndexedDBに分析だけを保存します。動画は保存しません。ブラウザの設定や保存領域の削除により使えなくなる可能性があり、保存の永続性や暗号化も保証されません。重要な分析はJSONとして別途保存してください。古いタブが新しい保存内容を無断で上書きすることも防ぎます。
@@ -147,10 +148,11 @@ GitHubやPagesの最初のページ取得には通常のWeb通信があります
 - 動画は空でないシーク可能な**1本**が対象で、アプリの上限は **8 GiB・24時間**です。ブラウザが対応していない動画コーデックは再生できず、動画変換も行いません。
 - 動画の時間はブラウザの `currentTime` から取得します。整数マイクロ秒で保存していても、**マイクロ秒精度やフレーム精度を保証するものではありません**。倍速編集された動画から実時間を復元することもできません。
 - 分析値は**動画上で観測できた時間**です。標準時間、作業者のレーティング、人員数を算定するものではありません。除外・未観測・実施なしは区別して扱います。
-- Chromiumの自動試験でPC・スマホ幅、日本語／英語、JSONの旧版互換、CSV、通常版／自己展開版HTMLを確認しています。**Android/iPhone実機、スクリーンリーダー、Safari/Firefox/Edge、実大容量動画、表計算ソフトへのCSV取り込みは未検証**です。
+- WindowsのChrome・Edge・Firefoxで、通常版と自己展開版の両方で3回の計測、保存、再読込を確認しました。PC上のスマートフォン幅でのタッチ操作と、Windows版Excelでの日英CSVの読み込みも試しています。[試験の詳細](docs/QA_RESULTS.md)
+- **Android・iPhone実機、Safari、スクリーンリーダー、8 GiBの動画は未検証です。** スマートフォンでは、短い記録を保存して元動画と一緒に開き直せるか、先にお試しください。
 - `file://` でのブラウザ内自動保存は環境依存です。自己展開版には `DecompressionStream` が必要です。
 
-分析JSONの **schemaVersion 1** は、アプリの **v1.0.1** と別のバージョン番号です。
+アプリの **v1.0.2** でも、分析JSONは引き続き **schemaVersion 1** です。
 
 ## 使用ライブラリ
 

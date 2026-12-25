@@ -1,4 +1,6 @@
-# Time Study Desk CSV format — v0.7.0
+# Time Study Desk CSV format
+
+As of v1.0.2, a procedure that repeats a phase ID produces one pair of time-table columns and one summary row for that ID. For example, two measured occurrences of 6 and 10 seconds count as one 16-second observation for the cycle. Distinct phase IDs stay separate even when the labels match. Interval details retain both occurrence IDs. The range displayed in Results never limits the exported records.
 
 The normative rules are in [APP_SPEC.md](../APP_SPEC.md), section 12. CSV is a derived export of validated schema-1 analysis data; exporting CSV does not change the project, JSON schema, stored revision, boundaries, occurrence states or source text.
 

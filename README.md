@@ -12,11 +12,11 @@ Measure the time spent on each step of a repeated task **from a recorded video**
 
 ### [Open Time Study Desk on GitHub Pages](https://ttomohisa.github.io/htmlapps-time-study-desk/)
 
-GitHub Pages serves the initial HTML **if Pages is enabled for this repository**. After the page loads, the app processes your video and observation records in your browser. If the demo is unavailable, use the downloadable standalone HTML under **Quick start**.
+After the page loads, your browser processes the video and records locally. You can also [download the HTML](https://github.com/ttomohisa/htmlapps-time-study-desk/releases/latest) for offline use.
 
-[![Time Study Desk v1.0.0 — edit records and local video player](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-time-study-desk/)
+[![Time Study Desk v1.0.2 — edit records and local video player](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-time-study-desk/)
 
-*Actual v1.0.0 Chromium test capture, using short synthetic video rather than a real work observation. [Mobile screenshot](assets/screenshot-mobile.png).*
+*Captured in Chromium with a short synthetic video. [Phone layout on a desktop browser](assets/screenshot-mobile.png).*
 
 ## Features
 
@@ -31,14 +31,13 @@ GitHub Pages serves the initial HTML **if Pages is enabled for this repository**
 
 ### Use the web demo
 
-[Open the demo](https://ttomohisa.github.io/htmlapps-time-study-desk/) if GitHub Pages has been enabled. No login or installation is necessary. The site must be loaded over the network initially, but video analysis does not require a server.
+[Open the app](https://ttomohisa.github.io/htmlapps-time-study-desk/) and select a local video. No login or installation is necessary.
 
 ### Use the download file
 
-1. Open the [standalone build workflow](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/workflows/build-standalone.yml) and choose a successful run.
-2. Download its **standalone-html-…** artifact ZIP (GitHub may require sign-in to download an Actions artifact).
-3. Extract and open `dist/index.html` in a compatible browser. The generated `time-study-desk.html` is an identical readable copy.
-4. Optionally use `dist/index.self-extract.html`, which is smaller but requires browser `DecompressionStream` support.
+1. Open the [latest release](https://github.com/ttomohisa/htmlapps-time-study-desk/releases/latest) and expand **Assets**.
+2. Download the regular HTML, or the smaller `.self-extract.html` file if your browser supports `DecompressionStream`.
+3. Open the saved file in your browser. Keep a copy of the original video with the saved analysis.
 
 The files do not require a local application server or runtime library download. Save the HTML to your device for later offline use.
 
@@ -83,6 +82,8 @@ Under **Fine adjustment & audio**, enter a video time in seconds and choose **Go
 | `Esc` | Close a dialog |
 
 ### Saving, reopening and CSV
+
+If your procedure uses the same step twice, the table shows its total time for that cycle once. The interval CSV keeps each occurrence. For more than 25 cycles, use **Cycles shown** to browse the table. Statistics and downloads include records outside the visible range.
 
 - **Analysis JSON (`.tsd.json`)** holds procedures, cycle/step boundaries, statuses and notes, **not the video itself**. Reconnect the original video after reopening. The app checks file metadata and asks for confirmation; metadata matching alone cannot prove file identity.
 - **Browser autosave** stores analysis data in IndexedDB when supported. It does not store the video. Local storage may be unavailable or cleared, and is not guaranteed durable or encrypted; download JSON for an important analysis. Older tabs cannot silently overwrite newer recovery data.
@@ -147,10 +148,11 @@ Accessing GitHub or the Pages site still transfers the initial page and ordinary
 - One seekable, nonempty video is supported at a time, with application limits of **8 GiB and 24 hours**. Its codec must be supported by the browser; the app does not transcode.
 - Video positions come from the browser's `currentTime`. Storing them as integer microseconds **does not** imply microsecond precision, frame accuracy or reconstruction of real-world duration from a sped-up video.
 - Statistics describe **observed video time**, not standard time, worker rating or staffing requirements. Excluded, unobserved and not-performed cases remain distinguishable.
-- Automated testing has covered Chromium on desktop and mobile-sized viewports, both languages, JSON migration, CSV and both standalone variants. **Real Android/iPhone hardware, screen readers, Safari/Firefox/Edge, large real-world videos and spreadsheet-app CSV import remain unverified**.
+- On Windows, Chrome, Edge and Firefox passed recording, saving and reopening three cycles in both downloaded HTML formats. Desktop tests included narrow touch layouts. Japanese and English CSVs were checked in Excel for Windows. See [test details](docs/QA_RESULTS.md).
+- **Android and iPhone hardware, Safari, screen readers and 8 GiB files remain unverified.** On a phone, try saving a short analysis and reopening it with the original video before starting a long session.
 - Browser IndexedDB support for local `file://` pages varies. The self-extracting HTML needs `DecompressionStream` support.
 
-The persisted analysis schema remains **schemaVersion 1** independently of the app's **v1.0.1** version.
+Version **1.0.2** keeps **schemaVersion 1** for saved analyses.
 
 ## Dependencies
 

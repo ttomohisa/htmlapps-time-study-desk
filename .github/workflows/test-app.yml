@@ -56,3 +56,27 @@ jobs:
             playwright-report/
           retention-days: 14
           if-no-files-found: error
+
+  webkit-resume:
+    name: Check video measurement and recovery in macOS WebKit
+    needs: app-tests
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: time-study-evidence-${{ github.sha }}
+          path: tested
+      - name: Exercise the same two standalone HTML files as Chromium
+        run: |
+          mkdir -p dist
+          cp tested/dist/index.html tested/dist/index.self-extract.html dist/
+          npm ci --ignore-scripts
+          npx playwright install webkit
+          npm run test:e2e -- --project=webkit

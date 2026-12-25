@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadCore} from '../helpers/load-core.mjs';
-import {makeFixture} from '../helpers/fixtures.mjs';
+import {makeFixture,repeatedPhaseProject} from '../helpers/fixtures.mjs';
 
 function parseCsv(text) {
   assert.equal(text.charCodeAt(0),0xfeff,'UTF-8 CSV text must begin with BOM');
@@ -24,6 +24,25 @@ function parseCsv(text) {
   return rows;
 }
 const col=(header,name)=>{const i=header.indexOf(name);assert.notEqual(i,-1,name);return i;};
+
+test('a repeated step has one summed value per cycle and distinct intervals',()=>{
+  const core=loadCore(),project=repeatedPhaseProject(),procedureId='procedure-1';
+  const csv=type=>parseCsv(core.buildCsv(project,{type,procedureId,language:'ja'}));
+  const summary=core.summarize(project,procedureId);
+  assert.deepEqual([...summary.phaseIds],['phase-1','phase-2','phase-4']);
+  assert.equal(summary.cycleTotals.elapsed.meanUs,39e6);
+  const table=csv('time-table'),header='工程1 [phase-1] 秒';
+  assert.equal(table[0].filter(name=>name===header).length,1);
+  assert.deepEqual(table.slice(1).map(row=>row[col(table[0],header)]),['16','15','17']);
+  const stats=csv('summary').filter(row=>row[3]==='phase-1');
+  assert.equal(stats.length,1);
+  assert.deepEqual(stats[0].slice(5,7),['3','16']);
+  const rows=csv('intervals').filter(row=>row[2]==='cycle-1'&&row[9]==='phase-1');
+  assert.equal(rows.length,2);
+  assert.notEqual(rows[0][8],rows[1][8]);
+  assert.deepEqual(rows.map(row=>row[14]),['6','10']);
+  assert.deepEqual(project.procedures[0].phaseIds,['phase-1','phase-2','phase-1','phase-4']);
+});
 
 test('csv_preserves_blank_vs_zero_and_exclusion_reason',()=>{
   const core=loadCore();

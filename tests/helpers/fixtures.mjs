@@ -51,6 +51,12 @@ function f1Project() {
   ];
   return project;
 }
+export function repeatedPhaseProject() {
+  const project=f1Project();
+  project.procedures[0].phaseIds[2]='phase-1';
+  for(const cycle of project.cycles) cycle.occurrences[2].phaseId='phase-1';
+  return project;
+}
 export function makeFixture(id) {
   if(id==='F1') return f1Project();
   const project=f1Project(); project.projectId=`fixture-${id.toLowerCase()}`; project.title=`Fixture ${id}`; project.settings.outputBaseName=`fixture-${id.toLowerCase()}`;

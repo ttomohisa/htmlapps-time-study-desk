@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 — 2026-12-26 — Repeated steps and large time tables
+
+- Show one total per step in the time table, chart and summary CSV when a procedure uses that step more than once. Keep individual occurrences in the interval CSV and schema-1 JSON.
+- Display up to 25 cycles at a time. Selecting a cycle updates the breakdown and clears stale validation feedback without rebuilding the table. The range never limits the statistics or export.
+- Check saving, reopening, rejecting a different video and reconnecting the original in Chromium and macOS WebKit using the same two offline builds.
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 
-- Hide only the informational footer at the existing 600px phone breakpoint; preserve functional controls and canonical Fully local processing wording. Move unchanged build metadata to the final Help content, retaining IDs and existing visibility conditions.
-
-
+- Hide the informational footer at 820 px and below. Keep controls available and place build details at the end of Help.
 - Keep Japanese and English help focused on usage and practical limitations; remove developer implementation and verification-status notes.
 
 App versions use Semantic Versioning; the analysis format has its own integer schema version.
