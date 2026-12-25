@@ -58,6 +58,40 @@ test('f4_incomplete_cycle_is_excluded',()=>{
   assert.equal(row.status,'incomplete');assert.equal(row.elapsedUs,18000000);
 });
 
+test('one unobserved occurrence excludes that phase in a repeated step while preserving all known spans',()=>{
+  const core=loadCore(),p=makeFixture('F3');
+  p.procedures[0].phaseIds[2]='phase-1';
+  for(const cycle of p.cycles)cycle.occurrences[2].phaseId='phase-1';
+  const result=core.summarize(p,'procedure-1');
+  const value=result.cycleRows.at(-1).phaseValues['phase-1'];
+  assert.equal(value.status,'unobserved');
+  assert.equal(value.recordedUs,11e6);
+  assert.equal(value.unobservedUs,5e6);
+  assert.deepEqual(plain(value.segments.map(s=>s.durationUs)),[7e6,4e6,5e6]);
+  assert.equal(result.phaseStats['phase-1'].n,3);
+  assert.equal(result.phaseStats['phase-1'].meanUs,16e6);
+  assert.equal(result.phaseStats['phase-1'].unobservedCount,1);
+});
+
+test('a skipped repetition keeps measured time in either order and rejects malformed records',()=>{
+  const core=loadCore(),p=makeFixture('F2');
+  p.procedures[0].phaseIds[2]='phase-1';
+  for(const cycle of p.cycles)cycle.occurrences[2].phaseId='phase-1';
+  for(let i=0;i<2;i++){
+    const summary=core.summarize(p,'procedure-1');
+    const value=summary.cycleRows.at(-1).phaseValues['phase-1'];
+    assert.equal(value.status,'value');
+    assert.equal(value.recordedUs,7e6);
+    assert.equal(summary.phaseStats['phase-1'].n,4);
+    const list=p.cycles.at(-1).occurrences;
+    [list[0],list[2]]=[list[2],list[0]];
+  }
+  const occurrence=p.cycles.at(-1).occurrences[0];
+  occurrence.extra=occurrence.note;
+  delete occurrence.note;
+  assert.throws(()=>core.summarize(p,'procedure-1'));
+});
+
 test('f5_manual_exclusion_keeps_rows',()=>{
   const s=summarize('F5');
   assert.deepEqual(plain(s.counts),{recorded:3,included:2,excluded:1,incomplete:0});

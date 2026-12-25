@@ -285,6 +285,8 @@ textarea { font:inherit; resize:vertical; min-height:76px; }
 .chart-value { font-size:10px; fill:currentColor; }
 .phase-bar { fill:var(--accent); }
 .chart-axis { stroke:var(--line-strong); stroke-width:1; }
+.time-table-range { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; font-weight:600; }
+.time-table-range select { width:auto; max-width:100%; min-height:44px; font-variant-numeric:tabular-nums; }
 .time-table-wrap { max-width:100%; overflow:auto; border:1px solid var(--line); border-radius:10px; }
 .time-table { width:max-content; min-width:100%; border-collapse:collapse; font-size:12px; }
 .time-table th,.time-table td { padding:8px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; max-width:190px; overflow-wrap:anywhere; }
@@ -733,7 +735,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
 <main class="main">
 <section class="page-intro" aria-labelledby="heroTitle"><div><h1 id="heroTitle" data-i18n="introTitle">作業動画を工程ごとに区切って時間を比較</h1><p data-i18n="introBody">動画を見ながら工程の区切りを記録し、回ごと・工程ごとの時間を比較できます。気になる数値から該当区間へ戻れます。</p></div><div class="local-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg><span data-i18n="localBadge">完全ローカル処理</span></div></section>
 <!-- APP:BEGIN Time Study Desk First Measurement -->
-<div class="intro-note"><span class="stage-tag" data-i18n="stage">開発版 · モバイル・アクセシビリティ</span><span data-i18n="versionLimit">時間表・集計・区間明細CSVを、安全な一ファイルずつの保存で出力できます。</span></div>
+<div class="intro-note"><span class="stage-tag" data-i18n="stage">データの保存</span><span data-i18n="versionLimit">作業を再開するには、分析JSONと元動画を残してください。</span></div>
 <section id="restoreCard" class="restore-card" hidden aria-labelledby="restoreTitle"><div><strong id="restoreTitle" data-i18n="restoreTitle">前回の分析があります</strong><p id="restoreSummary"></p></div><div class="restore-actions"><button id="restoreAnalysisButton" class="button primary" type="button" data-i18n="restoreAnalysis">前回の分析を復元</button><button id="discardRestoreButton" class="button" type="button" data-i18n="deleteBrowserData">ブラウザ内の分析データを削除</button></div></section>
 <div id="errorMessage" class="notice error" role="alert" hidden></div>
 <div id="loadingNotice" class="notice loading-note" hidden><span data-i18n="loadingHint">動画を確認しています。現在の動画は交換するまで保持されます。</span><button id="cancelLoadButton" class="button" type="button" data-i18n="cancel">キャンセル</button></div>
@@ -794,7 +796,9 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
 <div id="resultsContent">
 <section class="result-section"><h3 data-i18n="overallStats">全体時間</h3><div class="result-stat-grid"><div class="result-stat"><span data-i18n="statMean">平均</span><strong id="resultOverallMean">—</strong></div><div class="result-stat"><span data-i18n="statMedian">中央値</span><strong id="resultOverallMedian">—</strong></div><div class="result-stat"><span data-i18n="statMin">最小</span><strong id="resultOverallMin">—</strong></div><div class="result-stat"><span data-i18n="statMax">最大</span><strong id="resultOverallMax">—</strong></div></div><p id="resultBreakdownMean" class="small-note"></p></section>
 <section class="result-section"><h3 data-i18n="phaseStatsTitle">工程別の平均</h3><p class="small-note" data-i18n="phaseStatsHint">工程ごとに母集団が異なる場合があります。工程平均の合計を全体平均には使いません。</p><div class="chart-wrap"><svg id="phaseAverageChart" viewBox="0 0 700 80" role="img" data-i18n-aria-label="phaseChartAria" aria-label="工程別平均時間の棒グラフ"></svg></div><div id="phaseStatsList" class="phase-stats-grid"></div></section>
-<section class="result-section"><h3 data-i18n="timeTableTitle">工程×回の時間表</h3><div class="time-table-wrap"><table class="time-table"><thead id="timeTableHead"></thead><tbody id="timeTableRows"></tbody></table></div><div id="timeTableCards" class="time-table-cards"></div></section>
+<section class="result-section"><h3 data-i18n="timeTableTitle">工程×回の時間表</h3>
+<label class="time-table-range" id="timeTableRangeField" hidden><span data-i18n="cyclesShown">表示する回</span><select id="timeTableRange" aria-controls="timeTableRows timeTableCards"></select></label>
+<div class="time-table-wrap"><table class="time-table"><thead id="timeTableHead"></thead><tbody id="timeTableRows"></tbody></table></div><div id="timeTableCards" class="time-table-cards"></div></section>
 <section class="result-section"><h3 data-i18n="selectedCycleTitle">選択回の内訳・除外</h3><label class="field"><span data-i18n="selectedCycle">対象の回</span><select id="resultsCycleSelect"></select></label><div class="result-breakdown"><div class="result-stat"><span data-i18n="elapsedLabel">全体</span><strong id="selectedElapsed">—</strong></div><div class="result-stat"><span data-i18n="recordedPhaseLabel">記録済み工程</span><strong id="selectedRecordedPhase">—</strong></div><div class="result-stat"><span data-i18n="interruptionLabel">中断</span><strong id="selectedInterruption">—</strong></div><div class="result-stat"><span data-i18n="unobservedLabel">未観測</span><strong id="selectedUnobserved">—</strong></div></div><div id="resultExclusionBox" class="exclusion-box" hidden><label class="toggle-row"><input id="resultExclusionToggle" type="checkbox"><span data-i18n="excludeCycle">この回を集計から外す</span></label><label class="field"><span data-i18n="exclusionReason">除外理由</span><input id="resultExclusionReason" type="text" maxlength="1000"></label><button id="applyExclusionButton" class="button" type="button" data-i18n="applyExclusion">除外設定を適用</button><p id="exclusionError" class="field-error" role="alert" hidden></p></div></section>
 </div>
 </section>
@@ -812,7 +816,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
 <label class="export-field" for="outputFilename"><span class="export-label" data-i18n="outputFilename">出力のベース名</span><span class="filename-control"><input class="filename-input" id="outputFilename" type="text" maxlength="160" autocomplete="off" spellcheck="false" value="time-study" aria-describedby="savePlanned"><span class="filename-extension" data-i18n="outputSuffixHint">拡張子は自動</span></span></label>
 <p id="savePlanned" data-i18n="savePlanned">JSONとCSVは一回の操作で一ファイルずつ保存します。動画は含まれません。</p><button id="saveAnalysisButton" class="button primary" type="button" disabled data-i18n="saveAnalysis">分析データを保存</button><p id="saveStatus" class="save-status" role="status"></p>
 <div class="csv-export-box"><h3 data-i18n="csvTitle">CSV出力</h3><p class="small-note" data-i18n="csvHint">画面と同じ集計規則で、時間表・集計・区間明細を一つずつ保存します。</p><div class="csv-export-actions"><button id="exportTimeTableCsvButton" class="button" type="button" disabled data-i18n="exportTimeTableCsv">時間表CSVを保存</button><button id="exportSummaryCsvButton" class="button" type="button" disabled data-i18n="exportSummaryCsv">集計CSVを保存</button><div class="csv-scope-row"><label class="field"><span data-i18n="intervalCsvScope">区間明細の範囲</span><select id="intervalCsvScope"><option value="selected-procedure" data-i18n="scopeSelectedProcedure">選択手順</option><option value="analysis" data-i18n="scopeAnalysis">分析全体</option></select></label><button id="exportIntervalsCsvButton" class="button" type="button" disabled data-i18n="exportIntervalsCsv">区間明細CSVを保存</button></div></div><p id="csvStatus" class="save-status" role="status"></p></div>
-<button id="openAnalysisButton" class="button" type="button" data-i18n="openAnalysis">保存した分析を開く</button><p id="openAnalysisHint" data-i18n="importReady">.tsd.jsonを検証して開きます。元動画は別に選び直します。</p><p class="flow-note"><strong data-i18n="nextStage">次の段階：リリース候補の統合検証</strong><span data-i18n="nextStageBody">v1.0.1でセキュリティ、生成HTML、実機・大容量・資料を統合確認します。</span></p></section>
+<button id="openAnalysisButton" class="button" type="button" data-i18n="openAnalysis">保存した分析を開く</button><p id="openAnalysisHint" data-i18n="importReady">.tsd.jsonを検証して開きます。元動画は別に選び直します。</p><p class="flow-note"><strong data-i18n="nextStage">分析データの保管</strong><span data-i18n="nextStageBody">自動保存はこのブラウザ内のみです。大切な分析はJSONでも保存してください。動画は含まれません。</span></p></section>
 <section class="side-card" id="sourceCard" aria-labelledby="sourceTitle"><h2 id="sourceTitle" data-i18n="sourceTitle">選択した動画</h2><p id="noSource" data-i18n="noSource">一本の動画を選ぶと、長さとサイズをここで確認できます。</p><div id="sourceInfo" hidden><p id="sourceConnectionState" class="small-note source-connection"></p><span id="sourceName" class="source-name"></span><dl class="source-facts"><dt data-i18n="length">動画の長さ</dt><dd id="sourceDuration"></dd><dt data-i18n="dimensions">縦横サイズ</dt><dd id="sourceDimensions"></dd><dt data-i18n="fileSize">ファイルサイズ</dt><dd id="sourceSize"></dd></dl><p id="largeVideoHint" hidden data-i18n="largeVideoHint">1 GiB以上の動画です。端末によって再生や移動に時間がかかることがあります。</p><div class="source-actions"><button id="reconnectOriginalButton" type="button" class="button primary" hidden data-i18n="reconnectOriginal">元動画を選び直す</button><button class="file-fallback-button" type="button" data-reconnect-fallback data-i18n="fileFallback">ファイルから選択</button><button id="replaceVideoButton" type="button" class="button" data-i18n="newAnalysisVideo">別の動画で新しい分析を始める</button></div><p id="sourceMatchError" class="field-error" role="alert" hidden></p></div><p data-i18n="formatHint">再生可否はブラウザとコーデックによります。動画の変換は行いません。</p></section></aside></div>
 <input id="videoInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.ogv,.avi,.mkv" hidden>
 <input id="videoFallbackInput" type="file" hidden>
@@ -925,13 +929,13 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
   // I18N
   const translations = {
     ja: {
-      introTitle:'作業動画を工程ごとに区切って時間を比較', introBody:'動画を見ながら工程の区切りを記録し、回ごと・工程ごとの時間を比較できます。気になる数値から該当区間へ戻れます。', brandMeta:'動画から工程・回ごとの時間を記録して比較', localBadge:'完全ローカル処理', stage:"Time Study Desk · v1.0.1", versionLimit:"セキュリティ、生成HTML、規模試験、資料を統合確認するリリース候補です。実機で未確認の項目は未確認のまま明記します。",
+      introTitle:'作業動画を工程ごとに区切って時間を比較', introBody:'動画を見ながら工程の区切りを記録し、回ごと・工程ごとの時間を比較できます。気になる数値から該当区間へ戻れます。', brandMeta:'動画から工程・回ごとの時間を記録して比較', localBadge:'完全ローカル処理', stage:"データの保存", versionLimit:"作業を再開するには、分析JSONと元動画を残してください。",
       playerTitle:'作業動画', choosePrompt:'動画を選んで計測を始める', dropHint:'動画は端末内で処理します。ドラッグ＆ドロップでも開けます。', chooseVideo:'動画を選択',fileFallback:'ファイルから選択', replaceVideo:'別の動画を選択', play:'再生', pause:'再生を一時停止', speed:'再生速度', seekLabel:'動画の再生位置', fineAdjust:'位置の微調整・音量', seekTimeLabel:'移動先の動画内時刻（秒）', seekTimeAction:'この位置へ移動', seekTimeHint:'小数6桁まで。再生位置だけを移動し、記録は変更しません。', seekTimeInvalid:'0〜{duration}秒の範囲で、小数6桁以内の秒数を入力してください。', volume:'音量', mute:'ミュート', unmute:'ミュート解除', playerKeyboard:'動画プレイヤー。スペースで再生、左右キーで位置を調整。', timeHint:'表示は動画内の時刻です。再生速度を変えても、作業時間の基準は変わりません。',
       sourceTitle:'選択した動画', noSource:'一本の動画を選ぶと、長さとサイズをここで確認できます。', length:'動画の長さ', dimensions:'縦横サイズ', fileSize:'ファイルサイズ', formatHint:'再生可否はブラウザとコーデックによります。動画の変換は行いません。', largeVideoHint:'1 GiB以上の動画です。端末によって再生や移動に時間がかかることがあります。',
       analysisTitle:'分析データ', storageSettings:'保存設定', openAnalysis:'保存した分析を開く', importReady:'.tsd.jsonを検証して開きます。元動画は別に選び直します。', savePreparation:'保存名の準備', outputFilename:'出力のベース名', outputSuffixHint:'拡張子は自動', savePlanned:"JSONとCSVは一回の操作で一ファイルずつ保存します。動画は含まれません。", saveAnalysis:'分析データを保存', csvTitle:'CSV出力', csvHint:'画面と同じ集計規則で、時間表・集計・区間明細を一つずつ保存します。', exportTimeTableCsv:'時間表CSVを保存', exportSummaryCsv:'集計CSVを保存', exportIntervalsCsv:'区間明細CSVを保存', intervalCsvScope:'区間明細の範囲', scopeSelectedProcedure:'選択手順', scopeAnalysis:'分析全体', csvExportFailed:'CSVを保存できませんでした。現在の分析は保持しています。', nextStage:"分析データの保管", nextStageBody:"自動保存はこのブラウザ内のみです。大切な分析はJSONでも保存してください。動画は含まれません。",
       buildInfo:'ビルド情報', appVersion:'アプリ版', builtAt:'生成日時', dependencies:'実行時の外部依存', footer:'動画と解析はブラウザー内で完結', empty:'動画未選択', ready:'操作できます', loading:'読み込み中', seeking:'位置を移動中', error:'再生できません', loadingHint:'動画を確認しています。現在の動画は交換するまで保持されます。', backgroundHint:'画面を離れたため再生を停止しました。位置を確認してから再生してください。',
       confirmTitle:'動画を入れ替えますか？', replaceMessage:"現在の動画と分析を、新しい動画の空の分析へ置き換えます。この操作は取り消せません。必要な分析データは先に保存してください。", confirmAction:'この動画を使う', cancel:'キャンセル', close:'閉じる', helpTitle:'使い方と注意事項',
-      helpBasicsTitle:'このアプリでできること', helpBasicsBody:"動画を再生しながら工程を区切り、回別・工程別の時間を比較します。中断・未観測、記録の見直し、根拠映像、JSONでの保存・再開、CSV出力に対応します。",
+      helpBasicsTitle:'このアプリでできること', helpBasicsBody:"動画を再生しながら工程を区切り、回別・工程別の時間を比較します。中断や未観測も記録できます。同じ工程を1回の作業で繰り返すと、その時間を合計します。26回以上の時間表は「表示する回」で切り替えます。集計やCSVには表示範囲外の記録も含まれます。",
       helpControlsTitle:'動画の操作', helpControlsBody:"再生／一時停止、再生位置、速度、微調整、音量を使えます。「位置の微調整・音量」で秒数を入力し、「この位置へ移動」かEnterを押すと指定位置で停止します。記録済み境界は変わりません。プレイヤー領域にフォーカスするとSpaceで再生／停止、左右で0.1秒、Shift＋左右で1秒移動します。境界は秒数入力、現在位置、スライダーで修正できます。Ctrl/Cmd＋Zで取り消し、Shiftも押すとやり直し。文字入力中は文字編集のUndoを優先します。微調整はフレーム送りではありません。動画の「再生を一時停止」と作業の「中断を記録」は別の操作です。",
       helpPrivacyTitle:'データの扱い', helpPrivacyBody:"動画・名前・メモは外部送信しません。分析データは手動JSONまたはIndexedDBへ保存できますが、どちらにも動画は含めません。自動保存は端末内のブラウザ保存領域で、設定は端末側に保持します。保存領域は永久保管や暗号化保管を保証しません。元動画は変更・削除しません。",
       helpLimitsTitle:'形式・時間・精度', helpLimitsBody:'8 GiB以下、長さが正の有限値で24時間以下、映像とシーク可能な位置を持つ動画が対象です。拡張子だけで再生対応を保証しません。音声のみ、破損、未対応コーデックは扱えません。通常速度で撮影された動画を前提とし、スロー撮影・タイムラプス・編集で変更した速度から実時間を復元しません。動画内時刻はブラウザの精度に依存し、フレーム単位の精度は保証しません。',
@@ -1116,7 +1120,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       resultsEmpty:"集計できる記録がありません。完了回を記録するか、見直しで状態を確認してください。",
       overallStats:"全体時間", statMean:"平均", statMedian:"中央値", statMin:"最小", statMax:"最大", sampleCount:"母数",
       phaseStatsTitle:"工程別の平均", phaseStatsHint:"工程ごとに母集団が異なる場合があります。工程平均の合計を全体平均には使いません。", phaseChartAria:"工程別平均時間の棒グラフ",
-      timeTableTitle:"工程×回の時間表", cycleColumn:"回", statusColumn:"状態", selectedCycleTitle:"選択回の内訳・除外", selectedCycle:"対象の回",
+      timeTableTitle:"工程×回の時間表", cyclesShown:"表示する回", cycleColumn:"回", statusColumn:"状態", selectedCycleTitle:"選択回の内訳・除外", selectedCycle:"対象の回",
       elapsedLabel:"全体", recordedPhaseLabel:"記録済み工程", interruptionLabel:"中断", unobservedLabel:"未観測",
       excludeCycle:"この回を集計から外す", exclusionReason:"除外理由", applyExclusion:"除外設定を適用", excludedLabel:"集計対象外",
       notInProcedure:"手順外", recordedReference:"記録済み {time}", breakdownMean:"平均内訳：記録済み工程 {phase} / 中断 {interruption} / 未観測 {unobserved}",
@@ -1126,13 +1130,13 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       STALE_EDIT:"編集中に分析が変更されました。対象を選び直してから操作してください。"
     },
     en: {
-      introTitle:'Compare work times by splitting a video into steps', introBody:'Mark step boundaries while watching a video, compare cycles and step times, and jump from a result back to its evidence.', brandMeta:'Record and compare step and cycle times from a local video', localBadge:'Fully local processing', stage:"Time Study Desk · v1.0.1", versionLimit:"This candidate integrates security, generated-HTML, scale and documentation checks. Items not verified on real devices remain explicitly unverified.",
+      introTitle:'Compare work times by splitting a video into steps', introBody:'Mark step boundaries while watching a video, compare cycles and step times, and jump from a result back to its evidence.', brandMeta:'Record and compare step and cycle times from a local video', localBadge:'Fully local processing', stage:"Saving your work", versionLimit:"Keep both the analysis JSON and the source video to resume your work.",
       playerTitle:'Work video', choosePrompt:'Choose a video to start measuring', dropHint:'The video stays on this device. You can also drag and drop it here.', chooseVideo:'Choose video',fileFallback:'Choose from files', replaceVideo:'Choose a different video', play:'Play', pause:'Pause video', speed:'Speed', seekLabel:'Video position', fineAdjust:'Fine adjustment & audio', seekTimeLabel:'Go to video time (seconds)', seekTimeAction:'Go to position', seekTimeHint:'Up to six decimals. Moves playback only; records stay unchanged.', seekTimeInvalid:'Enter seconds from 0 to {duration}, using up to six decimal places.', volume:'Volume', mute:'Mute', unmute:'Unmute', playerKeyboard:'Video player. Space to play, arrow keys to adjust position.', timeHint:'The position is time inside the video. Changing playback speed does not change the measurement timebase.',
       sourceTitle:'Selected video', noSource:'Choose one video to check its duration, dimensions and file size.', length:'Duration', dimensions:'Dimensions', fileSize:'File size', formatHint:'Playback depends on the browser and codec. This app does not convert videos.', largeVideoHint:'This video is at least 1 GiB. Playback and seeking may take longer on some devices.',
       analysisTitle:'Analysis data', storageSettings:'Save settings', openAnalysis:'Open analysis', importReady:'Validates and opens a .tsd.json file. Reconnect the original video separately.', savePreparation:'Prepare a save name', outputFilename:'Output base name', outputSuffixHint:'Extension is automatic', savePlanned:"JSON and CSV are downloaded one file per action and never include the video.", saveAnalysis:'Save analysis', csvTitle:'CSV export', csvHint:'Save the time table, summary, or interval details one file at a time using the same aggregation rules as the screen.', exportTimeTableCsv:'Save time-table CSV', exportSummaryCsv:'Save summary CSV', exportIntervalsCsv:'Save interval-detail CSV', intervalCsvScope:'Interval detail scope', scopeSelectedProcedure:'Selected procedure', scopeAnalysis:'Whole analysis', csvExportFailed:'Could not save the CSV. The current analysis has been kept.', nextStage:"Keep a copy of your analysis", nextStageBody:"Autosave stays in this browser only. Save important analyses as JSON too; video is never included.",
       buildInfo:'Build information', appVersion:'App version', builtAt:'Built at', dependencies:'Runtime dependencies', footer:'Video and analysis stay in the browser', empty:'No video selected', ready:'Ready', loading:'Loading video', seeking:'Seeking', error:'Playback error', loadingHint:'Checking the video. Your current video is kept until you confirm replacement.', backgroundHint:'Playback paused because the page was hidden. Check the position before playing again.',
       confirmTitle:'Replace the video?', replaceMessage:"Replace the current video and analysis with an empty analysis for this video? This cannot be undone. Save any analysis you need first.", confirmAction:'Use this video', cancel:'Cancel', close:'Close', helpTitle:'How to use & notes',
-      helpBasicsTitle:'What the app does', helpBasicsBody:"Mark steps while viewing a video and compare times across cycles. Interruption/unobserved records, review, video evidence, JSON save/reopen, and CSV are supported.",
+      helpBasicsTitle:'What the app does', helpBasicsBody:"Mark steps, interruptions and unobserved intervals in a video. Each cycle shows the total time for each repeated step. With more than 25 cycles, use Cycles shown to browse the table. Statistics and CSV exports still cover the selected procedure across all ranges.",
       helpControlsTitle:'Player controls', helpControlsBody:"Use play/pause, the seek bar, speed, fine adjustment and audio. Under Fine adjustment & audio, type seconds and press Go to position or Enter to seek and pause without changing any recorded boundary. With focus on the player region, Space plays/pauses, arrows move 0.1 seconds, and Shift+arrows move 1 second. Edit a boundary by typing seconds, using the current position or moving its slider. Ctrl/Cmd+Z undoes; add Shift to redo. Text fields keep native text undo. Fine adjustment is not frame stepping. Pausing video playback and marking a work interruption are separate operations.",
       helpPrivacyTitle:'Your data', helpPrivacyBody:"Videos, names and notes are not sent to a server. Analysis can be saved manually as JSON or locally in IndexedDB; neither includes video. Autosave is a device-side setting. Browser storage is not a guarantee of permanent or encrypted retention. Original videos are never modified or deleted.",
       helpLimitsTitle:'Formats, time and precision', helpLimitsBody:'Videos must be at most 8 GiB, have a positive finite duration up to 24 hours, contain video and support seeking. A file extension alone does not guarantee support. Audio-only, damaged and unsupported media cannot be used. Normally recorded video is assumed: real time is not reconstructed from slow-motion, timelapse or edited speed changes. Browser media timing is not a guarantee of frame accuracy.',
@@ -1317,7 +1321,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       resultsEmpty:"There are no records available for statistics. Complete a cycle or review its state.",
       overallStats:"Cycle elapsed time", statMean:"Mean", statMedian:"Median", statMin:"Min", statMax:"Max", sampleCount:"Sample",
       phaseStatsTitle:"Step means", phaseStatsHint:"Each step can have a different denominator. Step means are not summed to create the overall mean.", phaseChartAria:"Bar chart of mean step times",
-      timeTableTitle:"Step × cycle time table", cycleColumn:"Cycle", statusColumn:"Status", selectedCycleTitle:"Selected cycle breakdown & exclusion", selectedCycle:"Cycle",
+      timeTableTitle:"Step × cycle time table", cyclesShown:"Cycles shown", cycleColumn:"Cycle", statusColumn:"Status", selectedCycleTitle:"Selected cycle breakdown & exclusion", selectedCycle:"Cycle",
       elapsedLabel:"Elapsed", recordedPhaseLabel:"Recorded steps", interruptionLabel:"Interruption", unobservedLabel:"Not observed",
       excludeCycle:"Exclude this cycle from statistics", exclusionReason:"Exclusion reason", applyExclusion:"Apply exclusion", excludedLabel:"Excluded from statistics",
       notInProcedure:"Not in procedure", recordedReference:"Recorded {time}", breakdownMean:"Mean breakdown: recorded steps {phase} / interruption {interruption} / not observed {unobserved}",
@@ -1414,11 +1418,13 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
     const integer = (value,min,max) => Number.isSafeInteger(value) && value >= min && value <= max;
     function assert(condition,code='INVALID_PROJECT') { if (!condition) throw Object.assign(new Error(code),{code}); }
     function text(value,max,required=false) { return typeof value === 'string' && countChars(value) <= max && (!required || value.trim().length > 0); }
+    const fieldSets=new Map();
     function fields(value,names) {
       assert(value && typeof value === 'object' && !Array.isArray(value));
-      const keys = names.split(' ');
-      assert(Object.keys(value).length === keys.length && keys.every(key => Object.prototype.hasOwnProperty.call(value,key)));
-      assert(Object.keys(value).every(key => keys.includes(key)));
+      // Cache just the fixed schema names, never an imported key or value.
+      if(!fieldSets.has(names))fieldSets.set(names,new Set(names.split(' ')));
+      const required=fieldSets.get(names),actual=Object.keys(value);
+      assert(actual.length===required.size && actual.every(key=>required.has(key)));
     }
     function parseTimeInput(value) {
       if (typeof value !== 'string' || !/^\d+(?:\.\d{1,6})?$/.test(value.trim())) return fail('INVALID_TIME_INPUT');
@@ -1454,16 +1460,18 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       let path = '$';
       try {
         // Bound nesting before stringify; reject cycles and non-JSON values rather than coerce.
-        const visiting = new Set();
+        const ancestors = [];
         function inspect(item,depth) {
           assert(depth <= 20);
           if (item === null || typeof item === 'string' || typeof item === 'boolean') return;
           if (typeof item === 'number') { assert(Number.isFinite(item)); return; }
-          assert(typeof item === 'object' && !visiting.has(item)); visiting.add(item);
+          assert(typeof item === 'object' && !ancestors.includes(item)); ancestors.push(item);
           for (const key of Object.keys(item)) { assert(!['__proto__','constructor','prototype'].includes(key)); inspect(item[key],depth+1); }
-          visiting.delete(item);
+          ancestors.pop();
         }
-        inspect(value,0); assert(bytesOf(value) <= MAX_BYTES,'SAVE_LIMIT');
+        inspect(value,0);
+        const serialized=JSON.stringify(value);
+        assert(new TextEncoder().encode(serialized).length <= MAX_BYTES,'SAVE_LIMIT');
         fields(value,'format schemaVersion appVersion projectId createdAt updatedAt title note source phases procedures cycles settings');
         assert(value.format === 'time-study-desk' && value.schemaVersion === 1);
         assert(text(value.appVersion,40,true) && /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(value.appVersion));
@@ -1533,12 +1541,12 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
         path = '$.settings'; fields(value.settings,'language selectedProcedureId outputBaseName');
         assert(['ja','en'].includes(value.settings.language) && (value.settings.selectedProcedureId === null || procedures.has(value.settings.selectedProcedureId)) && text(value.settings.outputBaseName,180,true));
         // Every field has been allow-listed. Reconstruct the JSON object, never retain a caller's object.
-        return ok(clone(value));
+        return ok(JSON.parse(serialized));
       } catch (error) { return {ok:false,issues:[{path,code:error.code || 'INVALID_PROJECT',messageKey:error.code || 'INVALID_PROJECT'}]}; }
     }
     function createProject(source,context) {
       const language = context.language === 'en' ? 'en' : 'ja', now = context.nowIso();
-      const project = {format:'time-study-desk',schemaVersion:1,appVersion:'1.0.1',projectId:context.makeId(),createdAt:now,updatedAt:now,title:'',note:'',source:{name:source.name,size:source.size,lastModified:source.lastModified,durationUs:source.durationUs,width:source.width,height:source.height},phases:[],procedures:[],cycles:[],settings:{language,selectedProcedureId:null,outputBaseName:sanitizeFilename(source.name.replace(/\.[^.]+$/,'')+'-time-study','.tsd.json').slice(0,-9)}};
+      const project = {format:'time-study-desk',schemaVersion:1,appVersion:'1.0.2',projectId:context.makeId(),createdAt:now,updatedAt:now,title:'',note:'',source:{name:source.name,size:source.size,lastModified:source.lastModified,durationUs:source.durationUs,width:source.width,height:source.height},phases:[],procedures:[],cycles:[],settings:{language,selectedProcedureId:null,outputBaseName:sanitizeFilename(source.name.replace(/\.[^.]+$/,'')+'-time-study','.tsd.json').slice(0,-9)}};
       assert(validateProject(project).ok); return project;
     }
     // Patches retain only changed scalar fields or changed array tails, not two project snapshots.
@@ -1829,45 +1837,56 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       const sum=sorted.reduce((total,value)=>total+value,0),middle=Math.floor(n/2);
       return {n,meanUs:sum/n,medianUs:n%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2,minUs:sorted[0],maxUs:sorted[n-1]};
     }
-    function phaseValue(cycle,phaseId,procedure) {
-      const occurrences=cycle.occurrences.filter(o=>o.phaseId===phaseId);
-      if(!occurrences.length) return {status:'not-in-procedure',recordedUs:0,unobservedUs:0,segments:[]};
-      let recordedUs=0,unobservedUs=0;const ids=new Set(occurrences.map(o=>o.id)),segments=[];
+    function cyclePhaseValues(cycle,phaseIds) {
+      const values={},byOccurrence=new Map();
+      for(const id of phaseIds) values[id]={status:'not-in-procedure',recordedUs:0,unobservedUs:0,segments:[]};
+      // Resolve each phase once per cycle. Unknown time in any occurrence
+      // precludes a complete observation even when another occurrence was measured.
+      for(const occurrence of cycle.occurrences){
+        const value=values[occurrence.phaseId];
+        byOccurrence.set(occurrence.id,value);
+        if(occurrence.resolution==='unobserved')value.status='unobserved';
+        else if(occurrence.resolution==='pending' && value.status!=='unobserved')value.status='pending';
+        else if(occurrence.resolution==='measured' && !['unobserved','pending'].includes(value.status))value.status='value';
+        else if(value.status==='not-in-procedure')value.status='not-performed';
+      }
       cycle.spans.forEach((span,index)=>{
-        if(!span.occurrenceId || !ids.has(span.occurrenceId) || span.kind==='interruption') return;
+        if(!span.occurrenceId || span.kind==='interruption')return;
+        const value=byOccurrence.get(span.occurrenceId);
         const startUs=cycle.boundaries[index].timeUs,endUs=cycle.boundaries[index+1].timeUs,durationUs=endUs-startUs;
-        if(span.kind==='phase') recordedUs+=durationUs;
-        if(span.kind==='unobserved') unobservedUs+=durationUs;
-        segments.push({spanId:span.id,kind:span.kind,occurrenceId:span.occurrenceId,startUs,endUs,durationUs});
+        if(span.kind==='phase')value.recordedUs+=durationUs;
+        if(span.kind==='unobserved')value.unobservedUs+=durationUs;
+        value.segments.push({spanId:span.id,kind:span.kind,occurrenceId:span.occurrenceId,startUs,endUs,durationUs});
       });
-      if(occurrences.every(o=>o.resolution==='not-performed')) return {status:'not-performed',recordedUs:0,unobservedUs:0,segments:[]};
-      if(occurrences.some(o=>o.resolution==='unobserved') || unobservedUs>0) return {status:'unobserved',recordedUs,unobservedUs,segments};
-      if(occurrences.some(o=>o.resolution==='pending')) return {status:'pending',recordedUs,unobservedUs,segments};
-      return {status:'value',recordedUs,unobservedUs,segments};
+      return values;
     }
     function summarize(project,procedureId) {
       const validation=validateProject(project);assert(validation.ok,validation.issues?.[0]?.code || 'INVALID_PROJECT');
-      const source=validation.value,procedure=source.procedures.find(p=>p.id===procedureId);assert(procedure,'INVALID_TARGET');
+      return summarizeValidated(validation.value,procedureId);
+    }
+    function summarizeValidated(source,procedureId) {
+      const procedure=source.procedures.find(p=>p.id===procedureId);assert(procedure,'INVALID_TARGET');
       const cycles=source.cycles.filter(c=>c.procedureId===procedureId).sort((a,b)=>a.boundaries[0].timeUs-b.boundaries[0].timeUs);
-      const included=cycles.filter(c=>c.status==='complete' && !c.excluded);
-      const phaseIds=[...procedure.phaseIds];
-      for(const cycle of cycles) for(const occurrence of cycle.occurrences) if(!phaseIds.includes(occurrence.phaseId)) phaseIds.push(occurrence.phaseId);
+      // The procedure may repeat a phase. Each row already sums all its occurrences.
+      const phases=new Set(procedure.phaseIds);
+      for(const cycle of cycles) for(const occurrence of cycle.occurrences) phases.add(occurrence.phaseId);
+      const phaseIds=[...phases];
       const cycleRows=cycles.map((cycle,index)=>{
-        const breakdown=cycleBreakdown(cycle),phaseValues={};
-        for(const phaseId of phaseIds) phaseValues[phaseId]=phaseValue(cycle,phaseId,procedure);
+        const breakdown=cycleBreakdown(cycle),phaseValues=cyclePhaseValues(cycle,phaseIds);
         return {cycleId:cycle.id,number:index+1,status:cycle.status,excluded:cycle.excluded,exclusionReason:cycle.exclusionReason,startUs:cycle.boundaries[0].timeUs,endUs:cycle.boundaries.at(-1).timeUs,elapsedUs:breakdown.elapsedUs,recordedPhaseUs:breakdown.phaseUs,interruptionUs:breakdown.interruptionUs,unobservedUs:breakdown.unobservedUs,phaseValues};
       });
+      const included=cycleRows.filter(row=>row.status==='complete' && !row.excluded);
       const cycleTotals={
-        elapsed:statistic(included.map(c=>cycleBreakdown(c).elapsedUs)),
-        recordedPhase:statistic(included.map(c=>cycleBreakdown(c).phaseUs)),
-        interruption:statistic(included.map(c=>cycleBreakdown(c).interruptionUs)),
-        unobserved:statistic(included.map(c=>cycleBreakdown(c).unobservedUs))
+        elapsed:statistic(included.map(row=>row.elapsedUs)),
+        recordedPhase:statistic(included.map(row=>row.recordedPhaseUs)),
+        interruption:statistic(included.map(row=>row.interruptionUs)),
+        unobserved:statistic(included.map(row=>row.unobservedUs))
       };
       const phaseStats={};
       for(const phaseId of phaseIds) {
         const values=[];let notPerformedCount=0,unobservedCount=0,outOfProcedureCount=0;
-        for(const cycle of included) {
-          const value=phaseValue(cycle,phaseId,procedure);
+        for(const row of included) {
+          const value=row.phaseValues[phaseId];
           if(value.status==='value') values.push(value.recordedUs);
           else if(value.status==='not-performed') notPerformedCount++;
           else if(value.status==='unobserved') unobservedCount++;
@@ -1876,9 +1895,9 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
         phaseStats[phaseId]={...statistic(values),notPerformedCount,unobservedCount,outOfProcedureCount};
       }
       const intervalRows=[];
-      for(const cycle of cycles) cycle.spans.forEach((span,index)=>{
+      for(const [cycleIndex,cycle] of cycles.entries()) cycle.spans.forEach((span,index)=>{
         const occurrence=span.occurrenceId?cycle.occurrences.find(o=>o.id===span.occurrenceId):null,startUs=cycle.boundaries[index].timeUs,endUs=cycle.boundaries[index+1].timeUs;
-        intervalRows.push({cycleId:cycle.id,cycleNumber:cycleRows.find(r=>r.cycleId===cycle.id).number,spanId:span.id,kind:span.kind,occurrenceId:span.occurrenceId,phaseId:occurrence?.phaseId || null,startUs,endUs,durationUs:endUs-startUs,note:span.note,status:cycle.status,excluded:cycle.excluded,exclusionReason:cycle.exclusionReason});
+        intervalRows.push({cycleId:cycle.id,cycleNumber:cycleIndex+1,spanId:span.id,kind:span.kind,occurrenceId:span.occurrenceId,phaseId:occurrence?.phaseId || null,startUs,endUs,durationUs:endUs-startUs,note:span.note,status:cycle.status,excluded:cycle.excluded,exclusionReason:cycle.exclusionReason});
       });
       return {procedureId,phaseIds,counts:{recorded:cycles.length,included:included.length,excluded:cycles.filter(c=>c.status==='complete'&&c.excluded).length,incomplete:cycles.filter(c=>c.status!=='complete').length},cycleTotals,phaseStats,cycleRows,intervalRows};
     }
@@ -1918,7 +1937,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
         en:{value:'Measured','not-performed':'Not performed',unobserved:'Not observed',pending:'Unresolved','not-in-procedure':'Not in procedure'}
       }[language];
       if(type==='time-table') {
-        const summary=summarize(source,procedure.id),short=shortPhaseIds(summary.phaseIds);
+        const summary=summarizeValidated(source,procedure.id),short=shortPhaseIds(summary.phaseIds);
         const fixed=language==='ja'
           ? ['手順ID','手順名','開始条件','終了条件','回ID','回番号','状態','集計対象','除外理由','開始秒','終了秒','全体秒','記録済み工程秒','中断秒','未観測秒']
           : ['Procedure ID','Procedure name','Start condition','End condition','Cycle ID','Cycle number','Status','Included in statistics','Exclusion reason','Start seconds','End seconds','Elapsed seconds','Recorded phase seconds','Interruption seconds','Unobserved seconds'];
@@ -1940,7 +1959,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
         return csvDocument(rows);
       }
       if(type==='summary') {
-        const summary=summarize(source,procedure.id);
+        const summary=summarizeValidated(source,procedure.id);
         const headers=language==='ja'
           ? ['行種別','手順ID','手順名','指標 / 工程ID','指標 / 工程名','n','平均秒','中央値秒','最小秒','最大秒','実施なし件数','未観測件数','手順外件数']
           : ['Row type','Procedure ID','Procedure name','Metric / phase ID','Metric / phase name','n','Mean seconds','Median seconds','Min seconds','Max seconds','Not performed count','Unobserved count','Not in procedure count'];
@@ -1958,7 +1977,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       const headers=['row_type','procedure_id','cycle_id','cycle_number','cycle_status','included_in_cycle_stats','exclusion_reason','span_id','occurrence_id','phase_id','phase_name','span_kind','start_seconds','end_seconds','duration_seconds','occurrence_state','note'];
       const rows=[headers],allOrdered=[...source.cycles].sort((a,b)=>a.boundaries[0].timeUs-b.boundaries[0].timeUs),globalNumber=new Map(allOrdered.map((c,i)=>[c.id,i+1]));
       const scoped=scope==='analysis'?allOrdered:allOrdered.filter(c=>c.procedureId===procedure.id),scopedIds=new Set(scoped.map(c=>c.id));
-      const selectedSummary=scope==='selected-procedure'?summarize(source,procedure.id):null,selectedNumber=new Map((selectedSummary?.cycleRows||[]).map(r=>[r.cycleId,r.number]));
+      const selectedNumber=new Map(scoped.map((cycle,index)=>[cycle.id,index+1]));
       for(const cycle of scoped) {
         const proc=source.procedures.find(p=>p.id===cycle.procedureId),number=scope==='selected-procedure'?selectedNumber.get(cycle.id):globalNumber.get(cycle.id),included=cycle.status==='complete'&&!cycle.excluded,usedOccurrences=new Set();
         cycle.spans.forEach((span,index)=>{
@@ -2205,6 +2224,8 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
   let autosaveEnabled=true, autosaveDebounceTimer=0, autosaveMaxTimer=0, autosaveGeneration=0, autosaveBusyPromise=null, autosaveStatusKey='autosaveChecking', autosaveStatusState='checking';
   let analysisLoadGeneration=0;
   let resultsProcedureId=null,resultsCycleId=null,selectedEvidence=null,evidencePlaybackToken=0;
+  const TABLE_PAGE_SIZE=25;
+  let displayedSummary=null,tableOffset=0;
   try { const saved=localStorage.getItem('time-study-desk:autosave'); if(saved==='off')autosaveEnabled=false; if(saved==='on')autosaveEnabled=true; } catch { /* Session-only autosave preference. */ }
   const media = new MediaController($('#videoHost'),onMediaChange);
   const commandContext = {makeId:() => 'id-'+[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join(''),nowIso:() => new Date().toISOString(),get language() { return language; }};
@@ -2300,6 +2321,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
     renderRestoreCard();
   }
   function resetRuntimeForProject(next,{revision=0,durable=false,detached=true}={}) {
+    tableOffset=0;displayedSummary=null;
     analysisLoadGeneration++;cancelAutosave(true);AppToast.dismiss();clearError();
     if(detached){media.dispose();attachedSource=null;displayedSource=null;}
     project=next;projectRevision++;history=TsdCore.createHistory();selectedBoundaryId=null;selectedSpanId=null;selectedCycleId=project.cycles.at(-1)?.id || null;recordingCycleId=null;resultsProcedureId=null;resultsCycleId=null;selectedEvidence=null;evidencePlaybackToken++;
@@ -2588,8 +2610,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
   function renderCsvControls() {
     const timeButton=$('#exportTimeTableCsvButton'),summaryButton=$('#exportSummaryCsvButton'),detailButton=$('#exportIntervalsCsvButton'),scopeSelect=$('#intervalCsvScope');
     if(!timeButton||!summaryButton||!detailButton||!scopeSelect)return;
-    const procedure=selectedResultsProcedure();let summary=null;
-    try{if(project&&procedure)summary=TsdCore.summarize(project,procedure.id);}catch{/* Invalid projects are rejected before becoming runtime state. */}
+    const summary=displayedSummary;
     timeButton.disabled=!summary || summary.counts.recorded<1;
     summaryButton.disabled=!summary || summary.counts.included<1;
     scopeSelect.disabled=!project;
@@ -2621,13 +2642,15 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
   function renderResults() {
     const workspace=$('#resultsWorkspace');if(!workspace)return;
     const procedures=project?.procedures || [],procedure=selectedResultsProcedure(),select=$('#resultsProcedureSelect');
+    if(displayedSummary?.procedureId!==procedure?.id)tableOffset=0;
+    displayedSummary=null;
     select.replaceChildren(...procedures.map(p=>{const o=element('option','',p.label);o.value=p.id;return o;}));select.disabled=!procedures.length;if(procedure)select.value=procedure.id;
     if(!project || !procedure){
       for(const id of ['resultRecordedCount','resultIncludedCount','resultExcludedCount','resultIncompleteCount'])$('#'+id).textContent='0';
       for(const id of ['resultOverallMean','resultOverallMedian','resultOverallMin','resultOverallMax'])$('#'+id).textContent='—';
       $('#resultsEmpty').hidden=false;$('#resultsContent').hidden=true;return;
     }
-    const summary=TsdCore.summarize(project,procedure.id);workspace.dataset.procedureId=procedure.id;
+    const summary=TsdCore.summarize(project,procedure.id);displayedSummary=summary;workspace.dataset.procedureId=procedure.id;
     $('#resultRecordedCount').textContent=String(summary.counts.recorded);$('#resultIncludedCount').textContent=String(summary.counts.included);$('#resultExcludedCount').textContent=String(summary.counts.excluded);$('#resultIncompleteCount').textContent=String(summary.counts.incomplete);
     const elapsed=summary.cycleTotals.elapsed;$('#resultOverallMean').textContent=statText(elapsed.meanUs);$('#resultOverallMedian').textContent=statText(elapsed.medianUs);$('#resultOverallMin').textContent=statText(elapsed.minUs);$('#resultOverallMax').textContent=statText(elapsed.maxUs);
     $('#resultBreakdownMean').textContent=message('breakdownMean',{phase:statText(summary.cycleTotals.recordedPhase.meanUs),interruption:statText(summary.cycleTotals.interruption.meanUs),unobserved:statText(summary.cycleTotals.unobserved.meanUs)});
@@ -2635,9 +2658,30 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
     const stats=$('#phaseStatsList');stats.replaceChildren();
     for(const id of summary.phaseIds){const st=summary.phaseStats[id],card=element('article','phase-stat-card');card.dataset.phaseId=id;card.append(element('h4','',phaseLabel(id)));const row=element('div','phase-stat-row');row.append(element('span','',translate('statMean')),element('strong','',statText(st.meanUs)));const mean=row.lastChild;mean.dataset.stat='mean';card.append(row);const nrow=element('div','phase-stat-row');nrow.append(element('span','',translate('sampleCount')));const n=element('strong','',`n=${st.n}`);n.dataset.stat='n';nrow.append(n);card.append(nrow);card.append(element('p','small-note',message('phaseMissingCounts',{notPerformed:st.notPerformedCount,unobserved:st.unobservedCount,out:st.outOfProcedureCount})));stats.append(card);}
     renderPhaseChart(summary);
+    const range=$('#timeTableRange'),count=summary.cycleRows.length;
+    $('#timeTableRangeField').hidden=count<=TABLE_PAGE_SIZE;
+    tableOffset=Math.min(tableOffset,Math.max(0,Math.floor((count-1)/TABLE_PAGE_SIZE)*TABLE_PAGE_SIZE));
+    range.replaceChildren();
+    for(let start=0;start<count;start+=TABLE_PAGE_SIZE){
+      const end=Math.min(start+TABLE_PAGE_SIZE,count);
+      const option=element('option','',start+1===end?String(end):`${start+1}–${end}`);
+      option.value=String(start);range.append(option);
+    }
+    range.value=String(tableOffset);
+    renderTimeTable();
+    const cycleSelect=$('#resultsCycleSelect');
+    cycleSelect.replaceChildren(...summary.cycleRows.map(r=>{const o=element('option','',message('cycleN',{n:r.number}));o.value=r.cycleId;return o;}));
+    if(!summary.cycleRows.some(r=>r.cycleId===resultsCycleId))resultsCycleId=summary.cycleRows[0]?.cycleId || null;
+    if(resultsCycleId)cycleSelect.value=resultsCycleId;
+    cycleSelect.disabled=!resultsCycleId;
+    renderCycleBreakdown();
+  }
+  function renderTimeTable() {
+    const summary=displayedSummary;
+    if(!summary)return;
     const head=$('#timeTableHead'),tbody=$('#timeTableRows'),cards=$('#timeTableCards');head.replaceChildren();tbody.replaceChildren();cards.replaceChildren();
     const hr=document.createElement('tr');for(const label of [translate('cycleColumn'),...summary.phaseIds.map(phaseLabel),translate('interruptionLabel'),translate('unobservedLabel'),translate('elapsedLabel'),translate('statusColumn')])hr.append(element('th','',label));head.append(hr);
-    for(const row of summary.cycleRows){
+    for(const row of summary.cycleRows.slice(tableOffset,tableOffset+TABLE_PAGE_SIZE)){
       const tr=document.createElement('tr');tr.dataset.cycleId=row.cycleId;tr.append(element('td','',message('cycleN',{n:row.number})));
       const mobile=element('article','cycle-result-card');mobile.dataset.cycleId=row.cycleId;mobile.append(element('h4','',message('cycleN',{n:row.number})));
       for(const id of summary.phaseIds){const value=row.phaseValues[id],td=document.createElement('td');td.dataset.phaseId=id;if(value.status==='value' || (value.status==='unobserved'&&value.recordedUs>0)){td.append(evidenceButton(phaseStatusText(value),row.cycleId,'phase',id));}else td.textContent=phaseStatusText(value);tr.append(td);const line=element('div','cycle-result-line');line.append(element('span','',phaseLabel(id)),value.status==='value'||(value.status==='unobserved'&&value.recordedUs>0)?evidenceButton(phaseStatusText(value),row.cycleId,'phase',id):element('strong','',phaseStatusText(value)));mobile.append(line);}
@@ -2646,9 +2690,11 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
       const status=document.createElement('td');status.textContent=translate(row.status+'Record');if(row.excluded)status.append(element('span','cycle-status-note',`${translate('excludedLabel')}: ${row.exclusionReason}`));tr.append(status);tbody.append(tr);
       const totalLine=element('div','cycle-result-line');totalLine.append(element('span','',translate('elapsedLabel')),evidenceButton(durationText(row.elapsedUs),row.cycleId,'total'));mobile.append(totalLine);mobile.append(element('p','small-note',row.excluded?`${translate('excludedLabel')}: ${row.exclusionReason}`:translate(row.status+'Record')));cards.append(mobile);
     }
-    const cycleSelect=$('#resultsCycleSelect');cycleSelect.replaceChildren(...summary.cycleRows.map(r=>{const o=element('option','',message('cycleN',{n:r.number}));o.value=r.cycleId;return o;}));
-    if(!summary.cycleRows.some(r=>r.cycleId===resultsCycleId))resultsCycleId=summary.cycleRows[0]?.cycleId || null;if(resultsCycleId)cycleSelect.value=resultsCycleId;cycleSelect.disabled=!resultsCycleId;
-    const selected=summary.cycleRows.find(r=>r.cycleId===resultsCycleId);$('#resultExclusionBox').hidden=!selected;
+  }
+  function renderCycleBreakdown() {
+    const selected=displayedSummary?.cycleRows.find(r=>r.cycleId===resultsCycleId);
+    $('#exclusionError').hidden=true;
+    $('#resultExclusionBox').hidden=!selected;
     for(const [id,key] of [['selectedElapsed','elapsedUs'],['selectedRecordedPhase','recordedPhaseUs'],['selectedInterruption','interruptionUs'],['selectedUnobserved','unobservedUs']])$('#'+id).textContent=selected?durationText(selected[key]):'—';
     if(selected){const cycle=project.cycles.find(c=>c.id===selected.cycleId);$('#resultExclusionToggle').checked=cycle.excluded;syncInput($('#resultExclusionReason'),cycle.exclusionReason);$('#resultExclusionReason').disabled=!$('#resultExclusionToggle').checked;}
   }
@@ -3059,9 +3105,10 @@ document.querySelectorAll('[data-reconnect-fallback]').forEach(button=>button.ad
   $('#cycleNote').addEventListener('change',event=>{const c=cycleNow();if(c) commitInput(event.target,{type:'editNote',targetType:'cycle',cycleId:c.id,targetId:c.id,note:event.target.value});});
   $('#spanNote').addEventListener('change',event=>{const c=cycleNow();if(c && event.target.dataset.spanId) commitInput(event.target,{type:'editNote',targetType:'span',cycleId:c.id,targetId:event.target.dataset.spanId,note:event.target.value});});
   $('#resultsProcedureSelect').addEventListener('change',event=>{resultsProcedureId=event.target.value;resultsCycleId=null;renderResults();renderCsvControls();});
-  $('#resultsCycleSelect').addEventListener('change',event=>{resultsCycleId=event.target.value;renderResults();});
+  $('#timeTableRange').addEventListener('change',event=>{tableOffset=Number(event.target.value);renderTimeTable();});
+  $('#resultsCycleSelect').addEventListener('change',event=>{resultsCycleId=event.target.value;renderCycleBreakdown();});
   $('#resultExclusionToggle').addEventListener('change',()=>{$('#resultExclusionReason').disabled=!$('#resultExclusionToggle').checked;$('#exclusionError').hidden=true;});
-  $('#applyExclusionButton').addEventListener('click',()=>{const excluded=$('#resultExclusionToggle').checked,reason=$('#resultExclusionReason').value;if(excluded&&!reason.trim()){$('#exclusionError').textContent=translate('EXCLUSION_REASON_REQUIRED');$('#exclusionError').hidden=false;return;}$('#exclusionError').hidden=true;if(editRecord({type:'setCycleExclusion',cycleId:resultsCycleId,excluded,reason:excluded?reason.trim():''}))renderResults();});
+  $('#applyExclusionButton').addEventListener('click',()=>{const excluded=$('#resultExclusionToggle').checked,reason=$('#resultExclusionReason').value;if(excluded&&!reason.trim()){$('#exclusionError').textContent=translate('EXCLUSION_REASON_REQUIRED');$('#exclusionError').hidden=false;return;}$('#exclusionError').hidden=true;editRecord({type:'setCycleExclusion',cycleId:resultsCycleId,excluded,reason:excluded?reason.trim():''});});
   $('#evidenceSegmentSelect').addEventListener('change',event=>{if(!selectedEvidence)return;selectedEvidence.segmentIndex=Number(event.target.value);renderEvidenceReview();seekEvidenceStart();});
   $('#playEvidenceButton').addEventListener('click',playSelectedEvidence);
   $('#saveAnalysisButton').addEventListener('click',saveAnalysis);

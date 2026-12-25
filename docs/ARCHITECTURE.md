@@ -8,6 +8,8 @@ v1.0.0 retains schema-1 import/reconnect, browser-local recovery, the pure summa
 
 v1.0.1 uses a shared source-intent generation across JSON imports, replacement videos and reconnect candidates. Beginning any new choice cancels the previous media candidate and confirmation before asynchronous success/error paths can commit. Exact-time seeking reuses `TsdCore.parseTimeInput` and `MediaController.seekTo`; its transient field and validation do not enter the saved project or Undo history.
 
+v1.0.2 derives the ordered set of distinct step IDs from the procedure and any additional occurrences. It groups intervals by occurrence in one pass per cycle. Both the UI and CSV export use the same validated totals. A separate view function renders up to 25 cycles at a time. Changing the selected cycle updates its breakdown without rebuilding the time table. No display range is persisted.
+
 `TSD:STORAGE` owns IndexedDB capability probing, recovery snapshots, revision-checked writes and app-specific clear. It never receives video bytes. UI/controller code schedules 750 ms / 5 s autosave work, stops on conflict, and keeps manual export independent. Import uses the DOM-free CORE validator before replacing runtime state; MEDIA only receives a reconnect candidate after project metadata checks and explicit confirmation.
 
 Canonical standalone browser cases still open generated readable/self-extracting HTML through `file://`. Persistence-only Playwright cases use the same generated readable HTML from `scripts/serve-test.mjs` on `127.0.0.1` to provide a deterministic IndexedDB origin. That server is development/test infrastructure, not a runtime dependency; actual `file://` persistence is feature-detected.

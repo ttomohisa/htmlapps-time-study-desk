@@ -1,4 +1,55 @@
-# QA results — v1.0.1 source-choice and exact-seek patch
+# QA results — v1.0.2
+
+## Scope on 2026-12-26 JST
+
+Based on main `1867b02f25d35eb2951485737161ca69c8bf5bf7`. The measurements below are local observations on Windows 11 build 26200. For the exact commit and uploaded HTML in CI, see the [app test runs](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/workflows/test-app.yml). The two narrow-screen tests in `offline-resume.spec.mjs` also run on a macOS WebKit worker using the Windows artifacts.
+
+### Regression checks
+
+- Windows PowerShell syntax check, PowerShell 7.7 repository verification, actual-source tests (101 plus 2 mobile checks, Node 24.15.0) and 121 Chromium browser tests passed. The screenshot scenario also passed after translating the sample inputs for the English README.
+- A repeated step used to appear more than once in the table, visual summary and CSV. The regression fixture measures 6 s and 10 s for one step in the same cycle. Its single value is 16 s. The two occurrences survive in the interval rows and schema-1 JSON. The error asking for an exclusion reason also used to persist when switching cycles.
+- Compared 1,280 generated projects with the previous build, including 1,160 with repeated steps. After removing duplicate phase IDs from the reference output, summary values and saved records matched. All 1,520 unaffected CSV comparisons matched byte for byte. Tests for the changed columns and rows check the new totals directly.
+- Excel for Windows 16.0 (build 20625) opened all three CSV types in Japanese and English. Checks covered the repeated step (16, 15, 17 s), overall mean (39 s), sample count (3), embedded quotes and commas, and formula-like user labels. None of the six files contained formula cells.
+
+### Direct files and media
+
+Both variants were opened offline via `file://`. Each run played a video, recorded three cycles, downloaded all three CSVs and the JSON, restarted in a fresh browser context, rejected a mismatched video, reconnected the original and compared the saved records again. No unexpected network requests or script errors were observed.
+
+| Windows browser | Readable HTML | Self-extracting HTML |
+|---|---|---|
+| Chrome 158.0.8127.108 | 1,360 px, 2,139,103,371-byte MP4 | 320 px, touch, short MP4 |
+| Edge 159.0.4402.78 | 1,360 px, short MP4 | 390 px, touch, 522,775,845-byte MP4 |
+| Playwright Firefox 162.0.1 | 1,360 px, short MP4 | 390 px, touch, short MP4 |
+
+The two large files were encoded synthetic videos with actual media data. Both were also seeked near the end. Local build sizes were 306,302 and 109,651 bytes. SHA-256 for the files in this table was `c29d1423ab7436ffdaacadd2ba5f06d745dee9ef20c23ad8b26199c58068ec0e` and `788fe39288382302ce9b181c0a08dfeade959ee3a28525c1db320f292b86550a` respectively. Build timestamps may differ in CI.
+
+### CI and HTTPS preview
+
+The [Windows and macOS workflow](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/runs/51838188223) ran at `354f9fa36b788a3c225842d5f2a9351b84fb8a2b`. It passed the 121 Chromium scenarios and both offline restart scenarios on macOS 15.8.3 arm64 using Playwright WebKit 26.0. WebKit used the two files built by the Windows job. This result covers desktop WebKit only.
+
+The [published preview check](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/runs/51838334532) passed. A separate run against the Cloudflare preview for that commit repeated the three-cycle workflow on Windows Chrome, Edge and Playwright Firefox. Chrome and Edge also repeated the near-end seeks with the two large videos. All six preview CSVs passed the same Excel checks. The preview HTML had SHA-256 `8992d7069da01cf67e2eda4f162315e2a4687ae99287a7f0f2bb71f8d76b8a3b`.
+
+### Scale
+
+The fixture used 50 planned steps, 1,000 complete cycles and 10,000 spans. In each cycle 10 steps were observed and 40 were marked as not performed. The time table shows at most 25 cycles. Totals and export cover the whole selected procedure.
+
+| Operation | Before | After |
+|---|---:|---:|
+| Chrome, select a cycle and read layout, p95 over 20 changes | 1,160.8 ms | 14.8 ms |
+| Chrome, `summarize` including validation, p95 over 20 calls after two warmups | 285.5 ms | 183.9 ms |
+| DOM elements on the results screen | 231,817 | 14,435 |
+
+Edge at 390 px took 15.2 ms at p95 to change the selected cycle in this test. The timings cover these specific paths only. They do not measure end-to-end import, every edit or performance on a phone.
+
+### Open coverage
+
+On 2026-12-26 JST, the owner accepted release of v1.0.2 as stable within the tested scope above and deferred the physical-device and screen-reader checks. AC29 remains open under [section 16.1](../APP_SPEC.md).
+
+Physical Android and iPhone file pickers, save and recovery (AC29), mobile keyboards, screen readers, Safari and 8 GiB inputs remain unverified. Windows Playwright WebKit could not decode even a standalone fixture video on this host. Its result is excluded from the passes above. For the remaining device check, open the HTTPS build, select a local video, record three cycles, save the JSON, close the page, restore the JSON and reconnect the original. Record the actual hardware, OS, browser, URL, build and outcome.
+
+---
+
+# Historical QA results — v1.0.1 source-choice and exact-seek patch
 
 - Baseline main: `5d2c91b7d48b2572c7da176198de94cae026ff83`; the existing 79 unit tests passed before editing.
 - Six new actual-source controller regressions failed before the loading fix and pass afterward. Four exact-seek function tests failed for the missing feature and pass after implementation. Translation coverage reproduced the missing English Save settings label.
