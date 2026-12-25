@@ -43,6 +43,8 @@ Edge at 390 px took 15.2 ms at p95 to change the selected cycle in this test. Th
 
 ### Open coverage
 
+On 2026-12-26 JST, the owner accepted release of v1.0.2 as stable within the tested scope above and deferred the physical-device and screen-reader checks. AC29 remains open under [section 16.1](../APP_SPEC.md).
+
 Physical Android and iPhone file pickers, save and recovery (AC29), mobile keyboards, screen readers, Safari and 8 GiB inputs remain unverified. Windows Playwright WebKit could not decode even a standalone fixture video on this host. Its result is excluded from the passes above. For the remaining device check, open the HTTPS build, select a local video, record three cycles, save the JSON, close the page, restore the JSON and reconnect the original. Record the actual hardware, OS, browser, URL, build and outcome.
 
 ---

@@ -148,7 +148,7 @@ Accessing GitHub or the Pages site still transfers the initial page and ordinary
 - One seekable, nonempty video is supported at a time, with application limits of **8 GiB and 24 hours**. Its codec must be supported by the browser; the app does not transcode.
 - Video positions come from the browser's `currentTime`. Storing them as integer microseconds **does not** imply microsecond precision, frame accuracy or reconstruction of real-world duration from a sped-up video.
 - Statistics describe **observed video time**, not standard time, worker rating or staffing requirements. Excluded, unobserved and not-performed cases remain distinguishable.
-- On Windows, Chrome, Edge and Firefox passed recording, saving and reopening three cycles in both downloaded HTML formats. Desktop tests included narrow touch layouts. Japanese and English CSVs were checked in Excel for Windows. See [test details](docs/QA_RESULTS.md).
+- For the stable v1.0.2 release, Chrome, Edge and Firefox on Windows and Playwright WebKit on macOS passed recording, saving and reopening three cycles in both HTML formats. Desktop tests included narrow touch layouts. Japanese and English CSVs were checked in Excel for Windows. See [test details](docs/QA_RESULTS.md).
 - **Android and iPhone hardware, Safari, screen readers and 8 GiB files remain unverified.** On a phone, try saving a short analysis and reopening it with the original video before starting a long session.
 - Browser IndexedDB support for local `file://` pages varies. The self-extracting HTML needs `DecompressionStream` support.
 

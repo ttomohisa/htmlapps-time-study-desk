@@ -27,4 +27,4 @@ On Windows run build-standalone.bat, or the syntax/repository checks documented 
 Use the freshly generated dist/index.html, dist/index.self-extract.html, or time-study-desk.html.
 Keep videos local. No runtime library or WebRTC integration is used by this app.
 Review the associated Actions run for exact build, test, and screenshot evidence.
-The user merges the PR. Do not merge, publish a release/tag, or change Browser Kitty itself.
+See APP_SPEC.md sections 16.1 and 18 for the scope of this release.
