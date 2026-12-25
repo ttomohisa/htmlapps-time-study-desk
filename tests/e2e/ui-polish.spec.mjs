@@ -13,7 +13,19 @@ test('desktop intro follows Browser Kitty hierarchy and uses fully local process
 
 test('help icon has an explicit dot and saved-analysis action is readable but secondary', async ({ page }) => {
   await openApp(page);
-  await expect(page.locator('#helpButton .help-dot')).toHaveCount(1);
+  const help = page.locator('header #helpButton');
+  await expect(help).toHaveAttribute('aria-controls', 'helpDialog');
+  await expect(help).toHaveAccessibleName(/使い方|Help/);
+  const dot = help.locator('svg path[d="M12 17h.01"]');
+  await expect(dot).toHaveCount(1);
+  expect(await dot.evaluate(path => {
+    const style = getComputedStyle(path);
+    return style.stroke !== 'none' && style.strokeLinecap === 'round' && parseFloat(style.strokeWidth) > 0;
+  })).toBe(true);
+  await help.click();
+  await expect(page.locator('#helpDialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(help).toBeFocused();
   const open = page.locator('#openAnalysisInlineButton');
   await expect(open).toBeEnabled();
   const style = await open.evaluate(el => {
@@ -27,6 +39,9 @@ test('help icon has an explicit dot and saved-analysis action is readable but se
 test('desktop workspace keeps measurement focused while using the full workbench width', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openApp(page); await selectFixtureVideo(page);
+  // The empty drop zone is narrower until metadata for the selected video is ready.
+  await expect(page.locator('#mediaStatus')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('#measurePanel')).toBeVisible();
   const panel = await page.locator('.player-panel').boundingBox();
   const player = await page.locator('#playerRegion').boundingBox();
   const measure = await page.locator('#measurePanel').boundingBox();
