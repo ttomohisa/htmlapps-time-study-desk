@@ -23,6 +23,12 @@ Both variants were opened offline via `file://`. Each run played a video, record
 
 The two large files were encoded synthetic videos with actual media data. Both were also seeked near the end. Local build sizes were 306,302 and 109,651 bytes. SHA-256 for the files in this table was `c29d1423ab7436ffdaacadd2ba5f06d745dee9ef20c23ad8b26199c58068ec0e` and `788fe39288382302ce9b181c0a08dfeade959ee3a28525c1db320f292b86550a` respectively. Build timestamps may differ in CI.
 
+### CI and HTTPS preview
+
+The [Windows and macOS workflow](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/runs/51838188223) ran at `354f9fa36b788a3c225842d5f2a9351b84fb8a2b`. It passed the 121 Chromium scenarios and both offline restart scenarios on macOS 15.8.3 arm64 using Playwright WebKit 26.0. WebKit used the two files built by the Windows job. This result covers desktop WebKit only.
+
+The [published preview check](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/runs/51838334532) passed. A separate run against the Cloudflare preview for that commit repeated the three-cycle workflow on Windows Chrome, Edge and Playwright Firefox. Chrome and Edge also repeated the near-end seeks with the two large videos. All six preview CSVs passed the same Excel checks. The preview HTML had SHA-256 `8992d7069da01cf67e2eda4f162315e2a4687ae99287a7f0f2bb71f8d76b8a3b`.
+
 ### Scale
 
 The fixture used 50 planned steps, 1,000 complete cycles and 10,000 spans. In each cycle 10 steps were observed and 40 were marked as not performed. The time table shows at most 25 cycles. Totals and export cover the whole selected procedure.

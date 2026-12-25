@@ -12,7 +12,7 @@ The acceptance criteria are in [APP_SPEC.md](../APP_SPEC.md), section 17. The [Q
 | AC15 evidence | Result numbers open exact saved ranges; detached analysis keeps results readable; reconnect gates playback | Real-device file picker/reconnect |
 | AC16–18 | Strict import/source match plus IndexedDB unavailable/disabled/clear/conflict paths | Real browser storage policies / mobile |
 | AC19–21 | All CSVs in Excel for Windows in both languages, blank vs zero, states/reasons, UTF-8 BOM/CRLF/quoted cells, edited/sanitized names, one-file downloads and failure handoff | Other spreadsheet applications and regional settings |
-| AC22 / AC26 / AC27 | Consolidated runtime network-attempt/CSP/security/standalone tests plus source-lifecycle regressions | Additional browser engines / published HTTPS |
+| AC22 / AC26 / AC27 | Runtime network-attempt, CSP, standalone and source-lifecycle regressions. Cloudflare HTTPS preview on three Windows browsers and offline restart on macOS WebKit | Final public URLs and physical phones |
 | AC23–24 partial | 320+ widths, short-phone primary controls, 200%-equivalent zoom, keyboard focus, help, both languages | Actual phone keyboards and screen readers |
 | AC25 | PowerShell build, root and both offline variants, six desktop browser runs with restart and reconnect | Device-specific storage and downloads |
 | AC28–29 | 50 steps, 1,000 cycles, 10,000 spans. Three cycles, save and restore on PC with ~2 GiB and ~500 MiB videos | Android and iPhone hardware including the ~500 MiB file |

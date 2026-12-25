@@ -42,7 +42,7 @@ v1.0.0 adds no runtime network or persistence capability. It consolidates genera
 
 ## Verification
 
-Tests distinguish actual network requests from attempted network API calls and CSP violations. Blocking a requested upload with CSP would not make the privacy test pass. See the revision's Actions artifact and [QA_RESULTS](docs/QA_RESULTS.md). Real mobile devices and large real video files have not been checked; emulation and upper-limit unit tests do not establish those guarantees.
+Tests distinguish actual network requests from attempted network API calls and CSP violations. Blocking a requested upload with CSP would not make the privacy test pass. See the revision's Actions artifact and [QA_RESULTS](docs/QA_RESULTS.md). Windows browser tests included encoded MP4 inputs of approximately 2 GiB and 500 MiB. Physical phones and the 8 GiB limit remain unverified.
 
 ## Reporting
 

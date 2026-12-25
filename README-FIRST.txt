@@ -1,13 +1,27 @@
 Time Study Desk / Video work analysis
 ===================================
 
-Read README.md or README.ja.md for the current development scope.
+Open index.html in a browser. For the smaller index.self-extract.html,
+use a browser with DecompressionStream. Neither file needs a local server.
+Keep your .tsd.json analysis AND the original video. To resume, open the
+analysis and reconnect the video. Test this with a short recording first.
+
+通常版の index.html をブラウザで開きます。自己展開版は DecompressionStream に
+対応したブラウザで使えます。分析JSON（.tsd.json）と元動画の両方を保管してください。
+再開時は分析JSONを開き、元動画を選び直します。まず短い記録でお試しください。
+
+In v1.0.2, repeated steps contribute one combined time per cycle. A range
+selector limits the visible table to 25 cycles. The full analysis and all
+individual occurrences are preserved in schema-1 JSON and interval exports.
+See README.md or README.ja.md for supported inputs and usage.
+
+Windows Chrome, Edge and Firefox and macOS Playwright WebKit were tested
+on desktops. Physical Android phones and iPhones, Safari, screen readers
+and 8 GiB video inputs remain unverified. See docs/QA_RESULTS.md on GitHub.
+
+For contributors
+----------------
 Read AGENTS.md, APP_SPEC.md, and the plan under docs/superpowers/plans/ before editing.
-
-v1.0.1 adds safer overlapping source choices and playback-only exact seconds seeking. It retains the complete local video workbench, repeated-cycle measurement, results and CSV workflow, the v0.8 mobile/accessibility work, and the user-approved Time Study Desk icon.
-The schemaVersion remains 1. Android/iPhone hardware, screen readers, other browsers and large media are not represented as tested.
-Real-device, screen-reader, published-HTTPS and large-real-media checks remain explicit release gates and must not be inferred from emulation.
-
 Edit src/index.template.html, not generated HTML.
 On Windows run build-standalone.bat, or the syntax/repository checks documented in README.
 Use the freshly generated dist/index.html, dist/index.self-extract.html, or time-study-desk.html.
