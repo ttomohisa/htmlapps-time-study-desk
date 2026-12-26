@@ -1546,7 +1546,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
     }
     function createProject(source,context) {
       const language = context.language === 'en' ? 'en' : 'ja', now = context.nowIso();
-      const project = {format:'time-study-desk',schemaVersion:1,appVersion:'1.0.2',projectId:context.makeId(),createdAt:now,updatedAt:now,title:'',note:'',source:{name:source.name,size:source.size,lastModified:source.lastModified,durationUs:source.durationUs,width:source.width,height:source.height},phases:[],procedures:[],cycles:[],settings:{language,selectedProcedureId:null,outputBaseName:sanitizeFilename(source.name.replace(/\.[^.]+$/,'')+'-time-study','.tsd.json').slice(0,-9)}};
+      const project = {format:'time-study-desk',schemaVersion:1,appVersion:'1.0.3',projectId:context.makeId(),createdAt:now,updatedAt:now,title:'',note:'',source:{name:source.name,size:source.size,lastModified:source.lastModified,durationUs:source.durationUs,width:source.width,height:source.height},phases:[],procedures:[],cycles:[],settings:{language,selectedProcedureId:null,outputBaseName:sanitizeFilename(source.name.replace(/\.[^.]+$/,'')+'-time-study','.tsd.json').slice(0,-9)}};
       assert(validateProject(project).ok); return project;
     }
     // Patches retain only changed scalar fields or changed array tails, not two project snapshots.
@@ -2943,10 +2943,15 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
     AppToast.dismiss(); project=result.project; history.push(result.undoPatch); projectRevision++; $('#boundaryError').hidden=true; $('#boundaryTime').removeAttribute('aria-invalid'); $('#saveStatus').textContent=''; renderProject();
     if(result.undoPatch.length){scheduleAutosave();AppToast.show({message:translate('boundaryApplied'),actionLabel:translate('undo'),onAction:()=>travelHistory('undo')});}
   }
-  function selectPage(page) {
+  function updateScreenStatus(page) {
+      const key = {measure:'tabMeasure',review:'tabReview',results:'tabResults'}[page];
+      const status = $('#screenStatus');
+      if (key && status) status.textContent = translate(key);
+    }
+    function selectPage(page) {
     if (!['measure','review','results'].includes(page)) return;
     document.body.dataset.currentPage=page;
-    const status=$('#screenStatus');if(status)status.textContent=translate(page==='measure'?'tabMeasure':page==='review'?'tabReview':'tabResults');
+    updateScreenStatus(page);
     document.querySelectorAll('[data-screen]').forEach(node=>node.classList.toggle('is-mobile-active',node.dataset.screen===page));
     document.querySelectorAll('[data-page]').forEach(node=>{if(node.dataset.page===page) node.setAttribute('aria-current','page'); else node.removeAttribute('aria-current');});
     if(page!=='measure') media.pause();
@@ -3032,6 +3037,7 @@ body[data-current-page="measure"] #recordCard .record-status { margin-top:2px; }
   }
   function applyLanguage() {
     AppToast.dismiss(); document.documentElement.lang=language;
+      updateScreenStatus(document.body.dataset.currentPage);
     document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=translate(node.dataset.i18n);});
     document.querySelectorAll('[data-i18n-aria-label]').forEach(node=>{node.setAttribute('aria-label',translate(node.dataset.i18nAriaLabel));});
     $('#languageButton').textContent=language==='ja' ? 'EN' : 'JA';

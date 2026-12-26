@@ -10,7 +10,7 @@ analysis and reconnect the video. Test this with a short recording first.
 対応したブラウザで使えます。分析JSON（.tsd.json）と元動画の両方を保管してください。
 再開時は分析JSONを開き、元動画を選び直します。まず短い記録でお試しください。
 
-In v1.0.2, repeated steps contribute one combined time per cycle. A range
+In v1.0.3, repeated steps contribute one combined time per cycle. A range
 selector limits the visible table to 25 cycles. The full analysis and all
 individual occurrences are preserved in schema-1 JSON and interval exports.
 See README.md or README.ja.md for supported inputs and usage.

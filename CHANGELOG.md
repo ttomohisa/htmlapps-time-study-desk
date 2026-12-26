@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 - 2026-12-26
+
+- Update the live region for the current screen when the language changes. The saved project format stays at schemaVersion 1.
+
 ## 1.0.2 — 2026-12-26 — Repeated steps and large time tables
 
 - Show one total per step in the time table, chart and summary CSV when a procedure uses that step more than once. Keep individual occurrences in the interval CSV and schema-1 JSON.
