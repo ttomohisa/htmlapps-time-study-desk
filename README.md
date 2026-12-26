@@ -152,7 +152,7 @@ Accessing GitHub or the Pages site still transfers the initial page and ordinary
 - **Android and iPhone hardware, Safari, screen readers and 8 GiB files remain unverified.** On a phone, try saving a short analysis and reopening it with the original video before starting a long session.
 - Browser IndexedDB support for local `file://` pages varies. The self-extracting HTML needs `DecompressionStream` support.
 
-Version **1.0.2** keeps **schemaVersion 1** for saved analyses.
+Version **1.0.3** keeps **schemaVersion 1** for saved analyses.
 
 ## Dependencies
 
@@ -171,3 +171,7 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.0.3
+
+Update the live region for the current screen when the language changes. The saved project format stays at schemaVersion 1.
