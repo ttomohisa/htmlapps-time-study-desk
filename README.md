@@ -175,3 +175,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.0.3
 
 Update the live region for the current screen when the language changes. The saved project format stays at schemaVersion 1.
+
+## v1.0.4
+
+The app name stays available as the main heading while you work. During measurement, failed autosaves and conflicting changes in another tab are visible with a button to save your analysis as JSON.
