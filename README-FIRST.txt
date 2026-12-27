@@ -28,3 +28,7 @@ Use the freshly generated dist/index.html, dist/index.self-extract.html, or time
 Keep videos local. No runtime library or WebRTC integration is used by this app.
 Review the associated Actions run for exact build, test, and screenshot evidence.
 See APP_SPEC.md sections 16.1 and 18 for the scope of this release.
+
+v1.0.4
+The app name stays available as the main heading while you work. During measurement, failed autosaves and conflicting changes in another tab are visible with a button to save your analysis as JSON.
+操作中も、アプリ名をページの主見出しとして見出し一覧から探せます。計測中も自動保存の失敗や別タブでの更新を確認でき、警告から分析JSONを保存できます。

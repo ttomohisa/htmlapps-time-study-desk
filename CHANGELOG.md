@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 - 2026-12-27
+
+- The app name stays available as the main heading while you work. During measurement, failed autosaves and conflicting changes in another tab are visible with a button to save your analysis as JSON.
+
 ## 1.0.3 - 2026-12-26
 
 - Update the live region for the current screen when the language changes. The saved project format stays at schemaVersion 1.
