@@ -10,7 +10,7 @@ The root `time-study-desk.html` matched `dist/index.html` byte for byte (SHA-256
 
 - PowerShell syntax and repository checks passed. Both the readable and self-extracting HTML opened directly via `file://`. The browser tests for persistent storage also use a loopback HTTP origin.
 - All 101 unit tests, 2 mobile Help and footer tests, and 132 Chromium browser tests passed.
-- Playwright Firefox 144.0.2 and WebKit 26.0 measured 44 × 44 CSS px for each dialog close target at widths of 320, 390 and 1360 px. Both browsers passed the checks for closing the dialogs at 390 and 1360 px and for opening interruption and unobserved intervals with video connected in both HTML variants.
+- In Playwright Firefox 144.0.2 and WebKit 26.0, each dialog close target measured 44 × 44 CSS px at widths of 320, 390 and 1360 px. Both browsers passed the dialog checks at 390 and 1360 px, the fine adjustment and audio checks at 320 and 390 px, and the connected-video interval checks in both HTML variants.
 - Compared the v1.0.4 and v1.0.5 distribution files using F1–F5. All five summaries matched, as did all 30 CSV files byte for byte (three exports in each language per fixture). Each v1.0.4 analysis reopened and saved with only `appVersion` changed. The v1.0.4 importer also read the new schema-1 files.
 
 ### Offline checks in Chromium 143.0.7499.4

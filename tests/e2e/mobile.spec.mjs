@@ -42,7 +42,8 @@ for (const [width,height] of [[320,568],[390,844]]) {
     await page.locator('#muteButton').click();
     await expect(page.locator('video')).toHaveJSProperty('muted',true);
     await page.locator('#volume').press('ArrowLeft');
-    await expect(page.locator('video')).toHaveJSProperty('volume',0.95);
+    await expect(page.locator('#volume')).toHaveValue('0.95');
+    await expect.poll(()=>page.locator('video').evaluate(video=>video.volume)).toBeCloseTo(0.95,6);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await summary.click();
     await page.locator('#markBoundaryButton').click();
