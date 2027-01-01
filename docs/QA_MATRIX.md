@@ -1,8 +1,20 @@
-# QA matrix — v1.0.2
+# QA matrix — v1.0.5
 
-The acceptance criteria are in [APP_SPEC.md](../APP_SPEC.md), section 17. The [QA results](QA_RESULTS.md) distinguish automated regressions, desktop browser runs, and checks that require physical devices. Each row describes the scope tested, with outstanding work in the last column.
+See [APP_SPEC.md](../APP_SPEC.md), section 17 for acceptance criteria and [QA results](QA_RESULTS.md) for the versions and environments actually tested.
 
-| Area | Current evidence target | Remaining work |
+| Area | v1.0.5 checks | Evidence |
+|---|---|---|
+| AC08–10 / AC15 | At 390 px, check F1 cycle 3 interruption (15.0 s) and F3 cycle 4 unobserved time (5.0 s), plain zero totals and the partially recorded step (4.0 s). Check both languages, detached ranges and paused seeks with video connected. | `results.spec.mjs`, `exceptions.spec.mjs`, `evidence-review.spec.mjs` |
+| AC04 / AC23 | After starting at 320 and 390 px, seek by seconds, step back 0.1 s, mute and change volume. Check both primary buttons above the tabs with the menu collapsed, including at 320 × 568. | `mobile.spec.mjs`, `exact-seek.spec.mjs`, `first-measurement.spec.mjs` |
+| AC24 | Check all three dialog close targets at 390 and 1360 px, keyboard dismissal, focus return and access to the end of Help. | `accessibility.spec.mjs`, `scripts/mobile-layout.browser.cjs` |
+| AC15–22 / AC25–27 | Reopen prior schema-1 files, verify exports, source changes, recovery, offline operation and no runtime network requests. | Repository build, unit tests and Chromium suite |
+| AC30 | Compare the app version, Help, READMEs, screenshots, save format and recorded scope. | Generated HTML, screenshots and version tests |
+
+Physical Android and iPhone workflows (AC29), on-screen keyboards, screen readers, Safari and 8 GiB video playback remain unverified. The earlier desktop results below apply to their own builds.
+
+## v1.0.2 baseline
+
+| Area | v1.0.2 evidence | Remaining work at that release |
 |---|---|---|
 | AC01–02 | Shell/media and actual-source tests, Windows Chrome, Edge and Playwright Firefox, generated MP4 files up to about 2 GiB on PC | Safari and mobile devices |
 | AC03–07 / AC13 | Integer media time, repeated cycles, immutable procedures, reversible shared-boundary/interval editing | Real-device timing observations |

@@ -17,7 +17,18 @@ for(const variant of ['readable','self-extract'])test(`interruption and missing 
  const p=await saved(page),c=p.cycles[0];expect(c.spans.map(s=>s.kind)).toEqual(['phase','interruption','phase','phase','unobserved','phase']);
  expect(c.occurrences.map(o=>o.resolution)).toEqual(['measured','unobserved']);expect(c.spans[0].occurrenceId).toBe(c.spans[2].occurrenceId);
  expect(c.boundaries.map(b=>b.timeUs)).toEqual([0,300000,700000,1000000,1300000,1800000,2200000]);
- await expect(page.locator('#phaseList .phase-duration').last()).toContainText('未観測');expect(errors).toEqual([]);
+ await expect(page.locator('#phaseList .phase-duration').last()).toContainText('未観測');
+ await page.setViewportSize({width:390,height:844});
+ for(const [label,start,range] of [['中断',.3,'0.3–0.7'],['未観測',1.3,'1.3–1.8']]){
+  await page.locator('.mobile-tabs [data-page="results"]').click();
+  const line=page.locator('#timeTableCards .cycle-result-line').filter({has:page.getByText(label,{exact:true})});
+  await line.getByRole('button').click();
+  await expect(page.locator('#evidenceRange')).toHaveText(`${range} 秒`);
+  await expect(page.locator('#playEvidenceButton')).toBeEnabled();
+  await expect.poll(()=>page.locator('video').evaluate(video=>video.currentTime)).toBeCloseTo(start,5);
+  await expect(page.locator('video')).toHaveJSProperty('paused',true);
+ }
+ expect(errors).toEqual([]);
 });
 test('skipping final step never invents zero-time work or automatic completion',async({page})=>{
  await openApp(page);await selectFixtureVideo(page);await prepare(page);

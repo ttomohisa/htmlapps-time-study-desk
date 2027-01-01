@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 - 2027-01-01
+
+- Show interruption and unobserved totals on each phone results card. Tap a nonzero total to review its recorded intervals.
+- Keep fine seeking, exact seconds, mute and volume available during measurement on narrow screens. On short screens the first cycle's mark and finish buttons share a row above the tabs.
+- Increase the Help, confirmation and procedure dialog close targets to 44 × 44 CSS pixels.
+- Update both READMEs, Help and QA records. Analysis files still use schema version 1. Statistics and CSV calculations are unchanged.
+
 ## 1.0.4 - 2026-12-27
 
 - The app name stays available as the main heading while you work. During measurement, failed autosaves and conflicting changes in another tab are visible with a button to save your analysis as JSON.
