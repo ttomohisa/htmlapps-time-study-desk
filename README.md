@@ -14,7 +14,7 @@ Measure the time spent on each step of a repeated task **from a recorded video**
 
 After the page loads, your browser processes the video and records locally. You can also [download the HTML](https://github.com/ttomohisa/htmlapps-time-study-desk/releases/latest) for offline use.
 
-[![Time Study Desk v1.0.2 — edit records and local video player](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-time-study-desk/)
+[![Time Study Desk v1.0.5 — edit records and local video player](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-time-study-desk/)
 
 *Captured in Chromium with a short synthetic video. [Phone layout on a desktop browser](assets/screenshot-mobile.png).*
 
@@ -66,9 +66,11 @@ Open **More recording options** to record an interruption or unobserved interval
 
 Moving a shared boundary updates the durations of both adjacent steps. Split, merge and reassignment preserve observed spans and do not invent missing time. A step without sufficient supporting observation may become unresolved.
 
-Select a numeric result to open the associated interval in **Edit records**. The video seeks to the saved start position **without autoplay**. Select **Play this interval** to start playback of that segment. Exact frame-level seeking or stopping is not guaranteed.
+On narrow screens, each cycle card shows the same **Interruption**, **Not observed** and **Elapsed** times as the desktop table. When a cycle has no interruptions or no unobserved intervals, the corresponding total reads **0.0 s**.
 
-Under **Fine adjustment & audio**, enter a video time in seconds and choose **Go to position** (or press Enter). Values from 0 to the video duration, with up to six decimal places, seek and pause without changing recorded boundaries. Invalid input stays editable and does not prevent saving an analysis.
+Select a linked time to open the associated interval in **Edit records**. With the video connected, playback moves to the saved start position **without autoplay**. Select **Play this interval** to play that segment. Exact frame-level seeking or stopping is not guaranteed.
+
+While measuring or editing, open **Fine adjustment & audio** below the video to move by 0.1 or 1 second, change the volume or mute playback. To jump to a time, enter seconds and choose **Go to position** (or press Enter). Values from 0 to the video duration, with up to six decimal places, seek and pause without changing recorded boundaries. Invalid input stays editable and does not prevent saving an analysis.
 
 ### Keyboard shortcuts
 
@@ -81,12 +83,14 @@ Under **Fine adjustment & audio**, enter a video time in seconds and choose **Go
 | `Ctrl` / `⌘` + `Shift` + `Z` | Redo a record edit |
 | `Esc` | Close a dialog |
 
+The app name remains the main heading while you work. Switching languages also updates the current screen announcement.
+
 ### Saving, reopening and CSV
 
 If your procedure uses the same step twice, the table shows its total time for that cycle once. The interval CSV keeps each occurrence. For more than 25 cycles, use **Cycles shown** to browse the table. Statistics and downloads include records outside the visible range.
 
 - **Analysis JSON (`.tsd.json`)** holds procedures, cycle/step boundaries, statuses and notes, **not the video itself**. Reconnect the original video after reopening. The app checks file metadata and asks for confirmation; metadata matching alone cannot prove file identity.
-- **Browser autosave** stores analysis data in IndexedDB when supported. It does not store the video. Local storage may be unavailable or cleared, and is not guaranteed durable or encrypted; download JSON for an important analysis. Older tabs cannot silently overwrite newer recovery data.
+- **Browser autosave** stores only the analysis in IndexedDB when supported. Browser storage may be unavailable, cleared or unencrypted. Keep a JSON copy of important work. Older tabs cannot silently overwrite newer recovery data. If autosave fails or another tab changes the analysis while you measure, use the warning's save button to download a JSON copy.
 - **CSV** exports three separate views: time table, summary and interval details. Output uses UTF-8 BOM, CRLF and quoted cells. Unknown values remain different from zero, and user-authored formula-like text is escaped for spreadsheet import. See [CSV format](docs/CSV_FORMAT.md).
 
 A “download started” message confirms the handoff to the browser, not that a file was written to a particular folder.
@@ -148,11 +152,11 @@ Accessing GitHub or the Pages site still transfers the initial page and ordinary
 - One seekable, nonempty video is supported at a time, with application limits of **8 GiB and 24 hours**. Its codec must be supported by the browser; the app does not transcode.
 - Video positions come from the browser's `currentTime`. Storing them as integer microseconds **does not** imply microsecond precision, frame accuracy or reconstruction of real-world duration from a sped-up video.
 - Statistics describe **observed video time**, not standard time, worker rating or staffing requirements. Excluded, unobserved and not-performed cases remain distinguishable.
-- For the stable v1.0.2 release, Chrome, Edge and Firefox on Windows and Playwright WebKit on macOS passed recording, saving and reopening three cycles in both HTML formats. Desktop tests included narrow touch layouts. Japanese and English CSVs were checked in Excel for Windows. See [test details](docs/QA_RESULTS.md).
-- **Android and iPhone hardware, Safari, screen readers and 8 GiB files remain unverified.** On a phone, try saving a short analysis and reopening it with the original video before starting a long session.
+- The owner approved **v1.0.2** for release after desktop tests in Chrome, Edge and Firefox on Windows, including touch input at phone widths. Tests also covered save and reopen in both HTML formats on macOS Playwright WebKit and Japanese and English CSVs in Excel for Windows. See [QA results by version](docs/QA_RESULTS.md) for later checks.
+- **Android and iPhone hardware, on-screen keyboards, Safari, screen readers and 8 GiB videos remain unverified.** On a phone, try saving a short analysis and reopening it with the original video before starting a long session.
 - Browser IndexedDB support for local `file://` pages varies. The self-extracting HTML needs `DecompressionStream` support.
 
-Version **1.0.3** keeps **schemaVersion 1** for saved analyses.
+This repository builds **v1.0.5**. It uses **schemaVersion 1** for saved analyses, as does the [v1.0.4 release](https://github.com/ttomohisa/htmlapps-time-study-desk/releases/tag/v1.0.4). Check **Help → About this app** for the version you opened.
 
 ## Dependencies
 
@@ -171,11 +175,3 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
-
-## v1.0.3
-
-Update the live region for the current screen when the language changes. The saved project format stays at schemaVersion 1.
-
-## v1.0.4
-
-The app name stays available as the main heading while you work. During measurement, failed autosaves and conflicting changes in another tab are visible with a button to save your analysis as JSON.

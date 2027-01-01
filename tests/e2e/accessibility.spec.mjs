@@ -23,6 +23,33 @@ test('help_last_item_is_reachable and focus returns to its trigger',async({page}
   await page.keyboard.press('Escape');await expect(page.locator('#helpButton')).toBeFocused();
 });
 
+for(const width of [390,1360]){
+  test(`help, procedure and confirmation close buttons have 44px targets at ${width}px`,async({page})=>{
+    async function closeWithButton(selector){
+      const button=page.locator(selector);
+      await expect(button).toBeVisible();
+      // Firefox can lose precision when Playwright subtracts fractional dialog coordinates.
+      const box=await button.evaluate(element=>element.getBoundingClientRect().toJSON());
+      expect.soft(box.width,selector).toBeGreaterThanOrEqual(44);
+      expect.soft(box.height,selector).toBeGreaterThanOrEqual(44);
+      await button.click();
+      await expect(button).toBeHidden();
+    }
+    await page.setViewportSize({width,height:844});
+    await openApp(page);
+    await page.locator('#helpButton').click();
+    await closeWithButton('#closeHelpButton');
+    await expect(page.locator('#helpButton')).toBeFocused();
+    await selectFixtureVideo(page);
+    await page.locator('#predefineButton').click();
+    await closeWithButton('#closeProcedureButton');
+    await expect(page.locator('#predefineButton')).toBeFocused();
+    await selectFixtureVideo(page,'portrait.mp4');
+    await closeWithButton('#appConfirmClose');
+    await expect(page.locator('#sourceName')).toHaveText('landscape.mp4');
+  });
+}
+
 test('mobile navigation exposes controlled panels and 200 percent zoom keeps the page horizontal-scroll free',async({page})=>{
   await page.setViewportSize({width:320,height:640});await openApp(page);await selectFixtureVideo(page);await page.locator('#startCycleButton').click();
   for(const [name,id] of [['measure','measurePanel'],['review','reviewPanel'],['results','resultsWorkspace']]){

@@ -38,6 +38,34 @@ test('repeated steps show one combined column, chart bar and mobile line',async(
   await expect(lines).toContainText('16.0');
 });
 
+for(const {fixture,cycle,label,other,english,seconds,range,breakdown} of [
+  {fixture:'F1',cycle:3,label:'中断',other:'未観測',english:'Interruption',seconds:'15.0',range:'101–116',breakdown:'#selectedInterruption'},
+  {fixture:'F3',cycle:4,label:'未観測',other:'中断',english:'Not observed',seconds:'5.0',range:'186–191',breakdown:'#selectedUnobserved'}
+]){
+  test(`phone cards show ${fixture} cycle totals and open the matching evidence`,async({page})=>{
+    await openFixture(page,fixture);
+    const row=page.locator(`#timeTableRows > tr[data-cycle-id="cycle-${cycle}"]`);
+    await expect(row.getByRole('button',{name:`${seconds} 秒`,exact:true})).toBeVisible();
+    await page.locator('#resultsCycleSelect').selectOption(`cycle-${cycle}`);
+    await expect(page.locator(breakdown)).toHaveText(`${seconds} 秒`);
+    await page.setViewportSize({width:390,height:844});
+    await expect(row).toBeHidden();
+    const card=page.locator(`#timeTableCards > article[data-cycle-id="cycle-${cycle}"]`);
+    const line=name=>card.locator('.cycle-result-line').filter({has:page.getByText(name,{exact:true})});
+    await expect(card).toBeVisible();
+    await expect(line(label).getByRole('button')).toHaveText(`${seconds} 秒`);
+    await expect(line(other).getByText('0.0 秒',{exact:true})).toBeVisible();
+    await expect(line(other).getByRole('button')).toHaveCount(0);
+    if(fixture==='F3')await expect(line('工程3')).toContainText('未観測 · 記録済み 4.0 秒');
+    await page.locator('#languageButton').click();
+    const evidence=line(english).getByRole('button');
+    await expect(evidence).toHaveText(`${seconds} s`);
+    await evidence.click();
+    await expect(page.locator('#evidenceRange')).toHaveText(`${range} s`);
+    await expect(page.locator('#playEvidenceButton')).toBeDisabled();
+  });
+}
+
 test('missing, unobserved, incomplete and excluded records keep their meaning',async({page})=>{
   await openFixture(page,'F2');
   await expect(page.locator('#timeTableRows > [data-cycle-id="cycle-4"] [data-phase-id="phase-3"]')).toContainText('実施なし');

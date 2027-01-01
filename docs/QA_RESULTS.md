@@ -1,4 +1,44 @@
-# QA results — v1.0.2
+# QA results — v1.0.5
+
+## Local checks on 2027-01-01 UTC
+
+Tested the changes for [issue #18](https://github.com/ttomohisa/htmlapps-time-study-desk/issues/18) against `main` at `27c74a7eee17e1da066e8f7a47ad47aa80be5bd6`. The test machine ran Debian 13 x86-64, PowerShell 7.4.13, Node.js 24.22.3 and Playwright 1.57.0.
+
+The root `time-study-desk.html` matched `dist/index.html` byte for byte (SHA-256 `a063e00da5b0396a56471c1378d2f9c3b226abd7fb5ac0c534c3b959b3a651b2`). See the [app test runs](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/workflows/test-app.yml) for CI commits and artifacts.
+
+### Verification
+
+- PowerShell syntax and repository checks passed. Both the readable and self-extracting HTML opened directly via `file://`. The browser tests for persistent storage also use a loopback HTTP origin.
+- All 101 unit tests, 2 mobile Help and footer tests, and 132 Chromium browser tests passed.
+- Playwright Firefox 144.0.2 and WebKit 26.0 measured 44 × 44 CSS px for each dialog close target at widths of 320, 390 and 1360 px. Both browsers passed the checks for closing the dialogs at 390 and 1360 px and for opening interruption and unobserved intervals with video connected in both HTML variants.
+- Compared the v1.0.4 and v1.0.5 distribution files using F1–F5. All five summaries matched, as did all 30 CSV files byte for byte (three exports in each language per fixture). Each v1.0.4 analysis reopened and saved with only `appVersion` changed. The v1.0.4 importer also read the new schema-1 files.
+
+### Offline checks in Chromium 143.0.7499.4
+
+| Scenario | Observed behavior |
+|---|---|
+| First measurement | Four steps produced a 3.4 s cycle at 1360 px. Keyboard-only video selection, measurement and JSON download also worked in Japanese on desktop and in English at 320 px. A 10 MiB + 1 byte analysis was rejected without losing the open cycle data. |
+| Results in both languages | At 320, 390 and 600 px the cards matched the 601 and 1360 px tables. F1 cycle 3 showed 15.0 s of interruption (101–116 s). F3 cycle 4 showed 5.0 s unobserved (186–191 s) and 4.0 s recorded for step 3. Zero totals remained plain text. |
+| With video connected | Tapping interruption and unobserved totals opened the corresponding ranges and paused at their starts (1.2 and 2.3 s in the short test video). No unexpected HTTP(S) requests or console errors appeared during the offline checks. |
+| Phone-width measurement | Exact seconds, 0.1 s steps, mute and volume worked after starting. Mark and finish both fit above the tabs with the menu collapsed at 320 × 568 and 320 × 621. No horizontal overflow appeared in either language. |
+| Dialogs | Help, confirmation and procedure close buttons measured 44 × 44 CSS px at 390 and 1360 px. Checked Escape, backdrop dismissal and focus return. The mobile layout script passed 12 cases, including Help at 393 × 252. |
+
+The README screenshots came from the running app in Chromium with synthetic media. These desktop checks leave physical Android and iPhone use, on-screen keyboards, Safari, screen readers and 8 GiB playback unverified.
+
+## Earlier maintenance checks
+
+The following results come from the original pull requests and their GitHub Actions logs. Each Windows Server 2025 run built both HTML files, passed 101 unit tests and passed 121 direct-file browser tests in Playwright Chromium 143.0.7499.4. Playwright WebKit 26.0 on macOS 15.8.3 passed both offline restart and reconnect tests using the Windows-built files.
+
+| Version | Tested PR merge commit | Additional checks reported in the PR |
+|---|---|---|
+| v1.0.4 | [`ecb1a79`](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/runs/52125533421) | [PR #17](https://github.com/ttomohisa/htmlapps-time-study-desk/pull/17) exercised desktop and narrow offline workflows and checked the main heading with axe-core. |
+| v1.0.3 | [`0bd61db`](https://github.com/ttomohisa/htmlapps-time-study-desk/actions/runs/51886319338) | [PR #16](https://github.com/ttomohisa/htmlapps-time-study-desk/pull/16) checked language switching on the current screen, Chromium and Firefox, and the self-extracting HTML in Chromium. |
+
+These checks covered browser layouts and DOM accessibility. They did not establish screen-reader output, physical phone behavior, Safari compatibility or 8 GiB video playback.
+
+---
+
+# Historical QA results — v1.0.2
 
 ## Scope on 2026-12-26 JST
 
